@@ -8,11 +8,14 @@ function newPlayer(x, z, yaw) { return { x, z, y: 0, vy: 0, vx: 0, vz: 0, yaw, h
 /* ---------- game start / quit ---------- */
 function startGame(isNew) {
   auInit(); S = isNew ? newState() : (loadGame() || newState()); applyQuality(SET.q); calcNet();
-  VEHS.length = 0; PEDS.length = 0; ENEMIES.length = 0; BULLETS.length = 0; ARENA.on = false; AMB.t = 25; ZOM.t = 45; IN.sprintT = false; PARTS.length = 0; M.chasers = []; M.rivals = []; M.loaner = null;
-  G.tod = S.tod; G.inGame = true; G.paused = false; G.shake = 0; G.camZoom = 1;
-  G.player = newPlayer(S.pos.x, S.pos.z, S.pos.yaw); const p = G.player; collide(p, .5, 0);
+  initMetro(); VEHS.length = 0; PEDS.length = 0; ENEMIES.length = 0; BULLETS.length = 0; ARENA.on = false; AMB.t = 25; ZOM.t = 45; IN.sprintT = false; PARTS.length = 0; M.chasers = []; M.rivals = []; M.loaner = null;
+  $('pname').textContent = (S.name || 'SHERU').toUpperCase(); G.tod = S.tod; G.inGame = true; G.paused = false; G.shake = 0; G.camZoom = 1; G.camMode = 0; CAM.goal = null;
+  G.player = newPlayer(S.pos.x, S.pos.z, S.pos.yaw); const p = G.player; CAM.sm = null; CAM.tk = undefined; CAM.px = CAM.py = 0; collide(p, .5, 0);
   // fixed world vehicles
-  const heli = mkVeh('skylion', -300, -262, 0); heli.free = 1; HELIPADS.forEach(h => { const hv = mkVeh('skylion', h[0], h[1], 0); hv.free = 1; }); [[-250, -712], [-250, -730]].forEach(a => { const j = mkVeh('jet', a[0], a[1], PI / 2); j.free = 1; });
+  const heli = mkVeh('skylion', -300, -262, 0); heli.free = 1; // a parked row of work vehicles on the west road (free to use)
+  [['jcb', -300], ['dump', -335], ['cargo', -370], ['bus', -410], ['pickup', -440], ['rick', -460]].forEach(a => { const wv = mkVeh(a[0], a[1], 7, PI / 2); wv.free = 1; });
+  DOCKS.forEach(dk => { const bz = riverZ(dk[0]) + dk[1] * (RIVER.w / 2 - 3.4), bv = mkVeh('boat', dk[0], bz, PI / 2); bv.free = 1; });   // speedboats moored at the river docks
+  HELIPADS.forEach(h => { const hv = mkVeh('skylion', h[0], h[1], 0); hv.free = 1; }); [[-250, -712], [-250, -730]].forEach(a => { const j = mkVeh('jet', a[0], a[1], PI / 2); j.free = 1; });
   if (isNew) { S.pos = { x: -60, z: -12, yaw: 0 }; p.x = -60; p.z = -12; p.yaw = 0; }
   spawnOwned('cruiser', true); Object.keys(S.veh).forEach(k => { if (k !== 'cruiser') spawnOwned(k, true); });
   if (!isNew) { const away = Math.min(8 * 3600, (Date.now() - S.t) / 1000); if (away > 60 && totalIncome() > 0) { const g = totalIncome() * away * .5; addCash(g, true); setTimeout(() => toast('Welcome back! Your empire earned ' + fmt(g) + ' while away', 'good'), 1500); } }
@@ -23,6 +26,11 @@ function startGame(isNew) {
 }
 function quitToMenu() { G.inGame = false; G.paused = true; document.exitPointerLock && document.exitPointerLock(); $('hud').classList.add('hidden'); $('touch').classList.add('hidden'); $('menu').classList.remove('hidden'); refreshMenu(); document.body.classList.remove('veh', 'air'); setPrompt(null); if (G.player) G.player.veh = null; }
 function spawnOwned(k, silent) {
+  if (VEH[k].kind === 'boat') { // boats are launched at the river bank nearest to Sheru
+    const p = G.player, x = clamp(p.x, RIVER.x0 + 30, RIVER.x1 - 30); if (Math.abs(p.z - riverZ(x)) > 300 || Math.abs(x - p.x) > 200) { if (!silent) toast('Go to the river first (Locations → River Dock)', 'bad'); return; }
+    for (let i = VEHS.length - 1; i >= 0; i--) if (VEHS[i].ownedKey === k) { if (VEHS[i].driver) return; VEHS.splice(i, 1); }
+    const side = (p.z - riverZ(x)) >= 0 ? 1 : -1, bx = Math.abs(x) < 30 ? x + 40 : x, v = mkVeh(k, bx, riverZ(bx) + side * (RIVER.w / 2 - 3.4), PI / 2); v.owned = true; v.ownedKey = k; if (!silent) toast(VEH[k].name + ' launched', 'good'); return;
+  }
   const p = G.player, d = VEH[k]; for (let i = VEHS.length - 1; i >= 0; i--) if (VEHS[i].ownedKey === k) { if (VEHS[i].driver) { if (!silent) toast('You are driving it already', 'bad'); return; } VEHS.splice(i, 1); }
   const base = p.veh ? p.veh : p, fy = p.yaw; let ok = false, x = 0, z = 0;
   for (let t = 0; t < 40 && !ok; t++) { const a = fy + t * .8, r = 9 + (t / 8 | 0) * 4 + d.L * .4; x = base.x + Math.sin(a) * r; z = base.z + Math.cos(a) * r; _e.x = x; _e.z = z; const rad = vehRadius({ def: d }) + (d.kind === 'heli' ? 3 : d.kind === 'jet' ? 6 : .8); ok = collide(_e, rad, 0) === 0 && Math.abs(x) < 640 && Math.abs(z) < 800 && !(Math.abs(x % 120) < 12 && false); }
@@ -33,10 +41,12 @@ function fastTravel(id) {
 }
 /* ---------- interaction ---------- */
 const MARKS = [{ x: 180, z: 118, r: 9, t: 'E — Skyline Arena: start next level', a: () => arenaStart() }, { x: 60, z: -28, r: 7, t: 'E — Sheru Motors Showroom', a: () => hubOpen('garage') }, { x: 420, z: 378, r: 8, t: 'E — Royal Mansion (buy / view)', a: () => { UI.emp = 'prop'; hubOpen('empire'); } }, { x: 60, z: 30, r: 9, t: 'E — Sheru Tower: Empire office', a: () => { UI.emp = 'dash'; hubOpen('empire'); } }];
+metroMarks(MARKS);   // metro station spots (05-world3.js)
 const SMALLTALK = { raja: [['Raja', 'Stay sharp, sir. Gangs are watching the Tower.']], aarav: [['King Aarav', 'A king is measured not by wealth, but by what he builds.']], kapoor: [['Mr. Kapoor', 'Diversify. Gold for safety, KingCoin for adrenaline.']], veer: [['Captain Veer', 'The Skylion is fuelled and waiting at the helipad, boss.']] };
 let NEAR = null;
 function findNear() {
   const p = G.player; NEAR = null; if (UI.dlg || UI.hubOpen) return;
+  if (G.ride) { NEAR = metroPrompt(); return; }   // riding the metro
   if (p.veh) { NEAR = { t: 'F — Exit vehicle', a: tryExit }; return; }
   let bd = 5.5, bv = null; for (const v of VEHS) { if (v.driver || (v.ai && !v.ai.traffic && !v.loaner)) continue; const d = dist(v.x, v.z, p.x, p.z) - (v.def.kind === 'jet' ? 4 : v.def.kind === 'heli' ? 2 : 0); if (d < bd && v.y < 3) { bd = d; bv = v; } }
   if (bv) NEAR = { t: 'F — Drive ' + bv.def.name, a: () => tryEnter(bv), veh: 1 };
@@ -53,6 +63,10 @@ function tryEnter(v) {
 function tryExit() {
   const p = G.player, v = p.veh; if (!v) return; const air = v.def.kind === 'heli' || v.def.kind === 'jet';
   if (air && (v.y > 2.5 || (v.def.kind === 'jet' && v.speed > 12))) { toast(v.y > 2.5 ? 'Land first!' : 'Slow down first', 'bad'); return; } if (Math.abs(v.speed) > 14) { toast('Slow down first', 'bad'); return; }
+  if (v.def.kind === 'boat') { // step off onto the river bank
+    const dz = v.z - riverZ(v.x), edge = RIVER.w / 2 - Math.abs(dz); if (v.x > RIVER.x1 || edge > 9) { toast('Drive close to the river bank to get off', 'bad'); return; }
+    p.x = v.x; p.z = riverZ(v.x) + Math.sign(dz || 1) * (RIVER.w / 2 + 2.4); p.y = 0; p.vx = p.vz = 0; p.yaw = v.yaw; v.driver = null; p.veh = null; v.speed = 0; v.vx = v.vz = 0; playSfx('door'); document.body.classList.remove('veh', 'air'); return;
+  }
   const side = v.def.W / 2 + 1.2, a = v.yaw + PI / 2; p.x = v.x + Math.sin(a) * side; p.z = v.z + Math.cos(a) * side; p.y = 0; collide(p, .5, 0); p.vx = p.vz = 0; p.yaw = v.yaw; v.driver = null; p.veh = null; playSfx('door'); document.body.classList.remove('veh', 'air');
 }
 /* ---------- combat ---------- */
@@ -81,7 +95,8 @@ function updateAttack(dt) {
 function updatePlayer(dt) {
   const p = G.player, [ax, ay] = axis(); const jump = held('Space') || IN.touchHold.jump, sprint = held('ShiftLeft') || held('ShiftRight') || IN.touchHold.sprint || IN.sprintJoy || IN.sprintT; if (IN.sprintT && !ax && !ay) { IN.sprintT = false; document.querySelectorAll('.tb[data-k=sprint]').forEach(x => x.classList.remove('on')); }
   p.iframes = Math.max(0, p.iframes - dt); p.hurt = Math.max(0, p.hurt - dt);
-  if (p.dead) { p.dead += dt; if (p.dead > 3) respawnPlayer(); return; }
+  if (p.dead) { G.ride = null; p.dead += dt; if (p.dead > 3) respawnPlayer(); return; }
+  if (G.ride) { for (const k of ['punch', 'kick', 'dodge', 'jump', 'horn', 'fire', 'gun']) take(k); if (take('veh')) metroGetOff(); return; }   // on the metro: only F works
   if (p.veh) { driveVehicle(dt, ax, ay, jump, sprint); take('punch'); take('kick'); take('dodge'); take('jump'); if (take('veh')) tryExit(); if (take('horn')) playSfx('horn'); return; }
   take('horn'); const fx = Math.sin(CAM.yaw), fz = Math.cos(CAM.yaw), rx = -Math.cos(CAM.yaw), rz = Math.sin(CAM.yaw);
   let dx = fx * ay + rx * ax, dz = fz * ay + rz * ax; const mag = Math.hypot(dx, dz); const moving = mag > .1;
@@ -137,25 +152,43 @@ function computeEnv() {
   return { zen, hor, sunDir, lightDir, lightCol: lc, skySun: sc3(mix3([1, .95, .8], [1.4, .7, .35], twi), dayF * (1 - wc * .8)), cloudCol: sc3(mix3([.2, .2, .28], [1, 1, 1], dayF), 1 - wc * .3), ambSky, ambGnd, fog, night, wet: clamp(w.rain, 0, 1), flash: w.flash * .5, cloud: .38 + wc * .45, time: G.time, sa, shadowA: .36 * sstep(.04, .3, sa) * (1 - wc * .65) + .12 * (1 - sstep(-.1, .05, sa)) * night * 0 };
 }
 /* ---------- camera ---------- */
+/* CAMERA MODES (press V or the CAM button): dm = distance multiplier, h = extra height, p = pitch (look-down angle), f = extra field of view */
+const CAMS = [{ n: 'Normal', dm: 1, h: 0, p: .5, f: 0 }, { n: 'Close', dm: .6, h: -.15, p: .32, f: -.05 }, { n: 'Wide', dm: 1.7, h: .6, p: .62, f: .05 }, { n: 'Cinematic (low)', dm: 1.1, h: -.5, p: .08, f: .1 }, { n: 'Top view', dm: 2.2, h: 1, p: 1.2, f: 0 }];
+function camCycle() { G.camMode = ((G.camMode || 0) + 1) % CAMS.length; CAM.goal = CAMS[G.camMode].p; toast('📷 Camera: ' + CAMS[G.camMode].n, 'good'); playSfx('click'); }
 function updateCamera(dt) {
   const p = G.player, v = p.veh, base = v || p; let dist0 = 6.2, h = 1.55, tgt = [base.x, (v ? v.y : p.y) + h, base.z];
-  if (v) { const k = v.def.kind; dist0 = k === 'heli' ? 17 : k === 'jet' ? 30 : k === 'bike' ? 7 : v.def.L * 1.35 + 3.2; h = k === 'heli' ? 2.5 : k === 'jet' ? 3 : 1.4; tgt[1] = v.y + h; }
+  if (v) { const k = v.def.kind; dist0 = k === 'heli' ? 17 : k === 'jet' ? 30 : k === 'bike' ? 7 : v.def.L * 1.35 + 3.2; h = k === 'heli' ? 2.5 : k === 'jet' ? 3 : k === 'boat' ? 1.9 : 1.4; tgt[1] = v.y + h; }
+  if (G.ride) { dist0 = 11; h = 2.4; tgt[1] = base.y + h; }   // metro ride: wider view
+  const cm = CAMS[G.camMode || 0]; dist0 *= cm.dm; h += cm.h; tgt[1] += cm.h;                  // chosen camera mode
+  if (v) dist0 += clamp(Math.abs(v.speed) / v.def.max, 0, 1) * 2.5;                             // fast vehicle: camera pulls back a little (speed feeling)
   dist0 *= (G.camZoom || 1);
-  CAM.hold += dt; IN.lookT += dt; CAM.yaw -= IN.dx * .0026 * SET.sens; CAM.pitch += IN.dy * .0026 * SET.sens * (SET.invert ? -1 : 1); IN.dx = IN.dy = 0; CAM.pitch = clamp(CAM.pitch, -.12, 1.3);
+  // SMOOTH FOLLOW: SM = smoothed target. It chases the real target a bit late, so shaky movement looks calm.
+  if (!CAM.sm || Math.hypot(CAM.sm[0] - tgt[0], CAM.sm[2] - tgt[2]) > 40) CAM.sm = tgt.slice();   // first frame or teleport: snap
+  const k = 1 - Math.exp(-dt * (v ? 26 : 18)); for (let i = 0; i < 3; i++) CAM.sm[i] += (tgt[i] - CAM.sm[i]) * k; tgt = CAM.sm.slice();
+  CAM.hold += dt; IN.lookT += dt; CAM.px = (CAM.px || 0) + IN.dx; CAM.py = (CAM.py || 0) + IN.dy; IN.dx = IN.dy = 0;   // collect the drag, then spend it smoothly
+  { const a = Math.min(1, dt * 28), mx = CAM.px * a, my = CAM.py * a; CAM.px -= mx; CAM.py -= my; CAM.yaw -= mx * .0026 * SET.sens; CAM.pitch += my * .0026 * SET.sens * (SET.invert ? -1 : 1); if (Math.abs(my) > .5) CAM.goal = null; } /* a drag by the player = he controls the angle */ if (CAM.goal != null) { CAM.pitch += (CAM.goal - CAM.pitch) * Math.min(1, dt * 5); if (Math.abs(CAM.goal - CAM.pitch) < .02) CAM.goal = null; } CAM.pitch = clamp(CAM.pitch, -.12, 1.3);
   if (v && IN.lookT > 1.3 && Math.abs(v.speed) > 2) { CAM.yaw = lerpAng(CAM.yaw, v.yaw, Math.min(1, dt * (v.def.kind === 'heli' || v.def.kind === 'jet' ? 1.2 : 2.2))); CAM.pitch += ((v.def.kind === 'jet' ? .22 : .3) - CAM.pitch) * dt * 1.2; }
   CAM.dist += (dist0 - CAM.dist) * Math.min(1, dt * 2.5);
   const cp = Math.cos(CAM.pitch), sp = Math.sin(CAM.pitch); let t = 1; const sx = -Math.sin(CAM.yaw) * cp, sy = sp, sz = -Math.cos(CAM.yaw) * cp;
-  if (!(v && (v.def.kind === 'heli' || v.def.kind === 'jet') && v.y > 20)) for (let i = 1; i <= 10; i++) { const f = i / 10, x = tgt[0] + sx * CAM.dist * f, y = tgt[1] + sy * CAM.dist * f, z = tgt[2] + sz * CAM.dist * f; let hit = y < .35; if (!hit) for (const c of colsNear(x, z)) if (y < c.h && x > c.x0 - .4 && x < c.x1 + .4 && z > c.z0 - .4 && z < c.z1 + .4) { hit = true; break; } if (hit) { t = Math.max(.12, (i - 1.5) / 10); break; } }
+  if (!(v && (v.def.kind === 'heli' || v.def.kind === 'jet') && v.y > 20) && !(v && v.def.kind === 'boat')) for (let i = 1; i <= 10; i++) { const f = i / 10, x = tgt[0] + sx * CAM.dist * f, y = tgt[1] + sy * CAM.dist * f, z = tgt[2] + sz * CAM.dist * f; let hit = y < .35; if (!hit) for (const c of colsNear(x, z)) if (y < c.h && x > c.x0 - .4 && x < c.x1 + .4 && z > c.z0 - .4 && z < c.z1 + .4) { hit = true; break; } if (hit) { t = Math.max(.12, (i - 1.5) / 10); break; } }
+  CAM.tk = CAM.tk === undefined || t < CAM.tk ? t : CAM.tk + (t - CAM.tk) * Math.min(1, dt * 3); t = CAM.tk;   // smooth in/out
   CAM.x = tgt[0] + sx * CAM.dist * t; CAM.y = Math.max(.5, tgt[1] + sy * CAM.dist * t); CAM.z = tgt[2] + sz * CAM.dist * t; CAM.tx = tgt[0]; CAM.ty = tgt[1] + .2; CAM.tz = tgt[2];
   if (G.shake > 0) { const s = G.shake * .35; CAM.x += rr(-s, s); CAM.y += rr(-s, s) * .6; CAM.z += rr(-s, s); G.shake = Math.max(0, G.shake - dt * 2); }
-  const tf = v ? 1.05 + clamp(Math.abs(v.speed) / v.def.max, 0, 1) * .22 : 1.05; R.fov += (tf - R.fov) * Math.min(1, dt * 3);
+  const tf = (v ? 1.05 + clamp(Math.abs(v.speed) / v.def.max, 0, 1) * .22 : 1.05) + cm.f; R.fov += (tf - R.fov) * Math.min(1, dt * 3);
 }
 function menuCamera(dt) { MENU_T += dt; const a = MENU_T * .12; CAM.x = -60 + Math.sin(a) * 26; CAM.z = -34 + Math.cos(a) * 26; CAM.y = 5 + Math.sin(MENU_T * .2) * 1.5; CAM.tx = -60; CAM.ty = 2.2; CAM.tz = -52; G.tod = (G.tod || 9) + dt * .05; if (G.tod > 24) G.tod -= 24; }
 /* ---------- update ---------- */
+/* AUTO QUALITY: slow phone? lower the graphics one step by itself so the game stays smooth */
+let slowT = 0;
+function autoQuality(dt) {
+  slowT = fpsS < 24 ? slowT + dt : 0;                      // count seconds with low FPS
+  if (slowT > 4 && SET.q > 0) { SET.q--; applyQuality(SET.q); slowT = 0; fpsS = 60; toast('Auto-smooth: graphics set to ' + Q_PRESET[SET.q].name, 'good'); }
+}
 function update(dt) {
+  autoQuality(dt);
   if (G.hitstop > 0) { G.hitstop -= dt; dt *= .15; }
   G.time += dt; G.tod = (G.tod + dt * 24 / 720) % 24; updateWeather(dt); const p = G.player;
-  updatePlayer(dt); updateWorldVehicles(dt); driveAIVehicles(dt); updateCrowd(dt, p); updateEnemies(dt, p); updateBullets(dt, p); updateArena(dt, p); updateAmbush(dt, p); updateZombies(dt, p); updateBags(dt, p, G.time); updateParts(dt); updateMissions(dt);
+  if (take('cam')) camCycle(); updateMetro(dt); updatePlayer(dt); updateWorldVehicles(dt); driveAIVehicles(dt); updateCrowd(dt, p); updateEnemies(dt, p); updateBullets(dt, p); updateArena(dt, p); updateAmbush(dt, p); updateZombies(dt, p); updateBags(dt, p, G.time); updateParts(dt); updateMissions(dt);
   economyTick(dt); achTick(dt); updateCamera(dt); findNear(); setPrompt(NEAR ? NEAR.t : null);
   saveT += dt; if (saveT > 30) { saveT = 0; saveGame(); }
   const v = p.veh; auUpdate(dt, { veh: v ? { kind: v.def.kind === 'heli' ? 'heli' : v.def.kind === 'jet' ? 'jet' : 'car', speedN: Math.abs(v.speed) / v.def.max, thr: v.thr || 0 } : null, rain: G.weather.rain, night: ENV ? ENV.night : 0 });
@@ -173,7 +206,7 @@ function drawEntities(px, pz, t) {
   ms.reset().T(WORLD.seaX + 900, -.45, 0).S(1800, .2, 3200); prim('cube', ms, [.03 + .01 * Math.sin(t), .26, .4], .9, 1.3, 0); ms.reset().T(WORLD.seaX + 8, -.3, 0).S(16, .1, 3200); prim('cube', ms, [.5, .75, .85], .6, 1, .1, .55);
   for (const d of DECOR) { if (dist(d.x, d.z, px, pz) > 200) continue; const v = { def: VEH[d.k], x: d.x, y: d.y || 0, z: d.z, yaw: d.yaw, pitch: 0, roll: 0, steer: 0, spin: 0, col: VEH[d.k].col }; ms.reset(); drawVeh(ms, v, ENV.night); }
   for (const v of VEHS) { if (dist(v.x, v.z, px, pz) > (v.def.kind === 'jet' ? 500 : 260)) continue; ms.reset(); drawVeh(ms, v, ENV.night); }
-  drawPeds(ms, px, pz); drawNpcs(ms, px, pz, t); drawEnemies(ms, G.player, px, pz); drawBullets(ms); drawEnemyBars(ms); drawBags(ms, px, pz, t);
+  drawPeds(ms, px, pz); drawNpcs(ms, px, pz, t); drawEnemies(ms, G.player, px, pz); drawBullets(ms); drawEnemyBars(ms); drawRiverRipples(ms); drawMetro(ms, px, pz, ENV.night); drawBags(ms, px, pz, t);
   const p = G.player; if (!p.veh) { const a = { ph: p.ph, spd: p.spd, air: !p.onGround, block: p.block, hurt: p.hurt > 0 ? p.hurt / .35 : 0, dead: p.dead ? Math.min(1, p.dead * 2.5) : 0 };
     if (p.atk) { const f = p.atk.t / p.atk.K.dur; a[p.atk.kind] = f; } if (p.roll) a.roll = p.roll.t / .45; ms.reset().T(p.x, p.y, p.z).RY(p.yaw); drawLion(ms, PAL.sheru, a, 0); if (p.gun) drawPlayerGun(ms, p); } // gun in hand (main pass)
   drawParts(ms);

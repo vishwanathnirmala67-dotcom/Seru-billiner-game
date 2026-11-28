@@ -37,7 +37,9 @@ const LOCS = [
   { id: 'tower', n: 'Sheru Tower (HQ)', lvl: 2, x: 60, z: 30, ic: '🏢' }, { id: 'mall', n: 'Golden Mall', lvl: 3, x: -180, z: 0, ic: '🛍️' },
   { id: 'beach', n: 'Beach Resort', lvl: 4, x: 520, z: 0, ic: '🏖️' }, { id: 'desert', n: 'Desert Race Track', lvl: 5, x: -600, z: 0, ic: '🏜️' },
   { id: 'airport', n: 'Private Airport', lvl: 6, x: 0, z: -560, ic: '✈️' }, { id: 'mansion', n: 'Royal Mansions', lvl: 7, x: 420, z: 358, ic: '🏰' },
-  { id: 'tunnel', n: 'Underground Racing', lvl: 8, x: -420, z: 358, ic: '🏁' }, { id: 'skyline', n: 'Skyline Arena', lvl: 9, x: 180, z: 118, ic: '🥊' }
+  { id: 'tunnel', n: 'Underground Racing', lvl: 8, x: -420, z: 358, ic: '🏁' }, { id: 'skyline', n: 'Skyline Arena', lvl: 9, x: 180, z: 118, ic: '🥊' },
+  { id: 'metro', n: 'Metro Station (Elevated)', lvl: 1, x: -180, z: -17, ic: '🚇' }, { id: 'metro2', n: 'Metro Underground (stairs)', lvl: 1, x: -60, z: -10.6, ic: '🚇' },
+  { id: 'river', n: 'River Dock (Speedboats)', lvl: 1, x: -60, z: 722, ic: '🚤' }, { id: 'jungle', n: 'Jungle Temple', lvl: 2, x: -440, z: 845, ic: '🌴' }
 ];
 const ACH = [
   { id: 'a1', n: 'The Rise', d: 'Complete your first mission', xp: 100, f: () => S.mission.i >= 1 },
@@ -63,7 +65,7 @@ let S = null, SET = { q: 1, music: .5, sfx: .8, master: .8, sens: 1, invert: fal
 function newState() {
   const prices = {}; ASSETS.forEach(a => prices[a.id] = a.p0);
   return {
-    v: 1, cash: 5000, xp: 0, lvl: 1, sp: 0, up: { hp: 0, sta: 0, str: 0, spd: 0 }, biz: {}, props: {}, veh: { cruiser: true }, regions: 0,
+    v: 1, name: 'SHERU', named: false, cash: 5000, xp: 0, lvl: 1, sp: 0, up: { hp: 0, sta: 0, str: 0, spd: 0 }, biz: {}, props: {}, veh: { cruiser: true }, regions: 0,
     stocks: {}, prices, mission: { i: 0, step: 0 }, ach: {}, bagsTaken: {}, stats: { kills: 0, dist: 0, bags: 0, races: 0, heli: 0, play: 0, earned: 0 },
     pos: { x: -60, z: -12, yaw: 0 }, tod: 9.5, t: Date.now()
   };

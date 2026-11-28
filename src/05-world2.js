@@ -6,6 +6,7 @@
      z >  745  Jungle (dense trees, dirt track, temple)  x -880 .. -30
 */
 const MAPX = [];                       // little drawing functions run when the minimap is baked
+const DOCKS = [[-60, 1], [120, -1], [-250, 1], [300, 1]];   // [x, bank side] where free speedboats are moored
 const HELIPADS = [[590, 520], [-30, 790]];
 const HWY = { z: 560, half: 20, x0: -880, x1: 640 };
 const RIVER = { z: 700, w: 44, amp: 18, x0: -900, x1: 660 };
@@ -41,23 +42,47 @@ function genHighway() {
   MAPX.push((g, X, k) => { g.fillStyle = '#2a2b30'; g.fillRect(X(HWY.x0), X(z - h), (HWY.x1 - HWY.x0) * k, h * 2 * k); });
 }
 
-/* river: stepped water strips following a sine curve, sandy banks, palms, walls so nobody walks into the water, bridge on x=0 */
+/* river: smooth meander (4 m strips), 3 depth shades, foam + wet sand + grass banks, rocks, reeds, boats,
+   walls so nobody walks into the water, and a bridge on the x=0 road. Moving ripples are drawn each frame (drawRiverRipples). */
 function genRiver() {
-  const seg = 10, bridgeHalf = 14;
+  const seg = 4, bridgeHalf = 14, rnd = mulberry(77);
   for (let x = RIVER.x0; x < RIVER.x1; x += seg) {
-    const cx = x + seg / 2, zc = riverZ(cx), b = B(cx, zc);
-    b.flat(cx, .015, zc, seg + .2, RIVER.w + 14, .86, .78, .55);                       // sandy banks
-    b.flat(cx, .03, zc, seg + .2, RIVER.w, .06, .36, .55, .12);                        // water (slight glow so it reads at night)
-    b.flat(cx, .035, zc + Math.sin(cx / 7) * 8, seg * .6, .8, .5, .8, .95, .2);         // glints
-    if (Math.abs(cx) > bridgeHalf + seg) addCol(x, zc - RIVER.w / 2, x + seg, zc + RIVER.w / 2, 2.5);
+    const cx = x + seg / 2, zc = riverZ(cx), W = RIVER.w, b = B(cx, zc), e = seg + .15;
+    b.flat(cx, .012, zc, e, W + 22, .3, .5, .2);                                         // grass strip along the bank
+    b.flat(cx, .016, zc, e, W + 10, .62, .55, .38);                                      // wet sand
+    b.flat(cx, .03, zc, e, W + 1.6, .92, .95, .95, .3);                                  // foam line at the edge
+    b.flat(cx, .034, zc, e, W - 1, .1, .5, .62, .12);                                    // shallow water (light)
+    b.flat(cx, .038, zc, e, W * .62, .06, .38, .55, .12);                                // medium depth
+    b.flat(cx, .042, zc, e, W * .3, .03, .24, .42, .1);                                  // deep centre (dark)
+    if (((x - RIVER.x0) / seg) % 2 === 0 && Math.abs(cx) > bridgeHalf + 8) addCol(x, zc - W / 2, x + seg * 2, zc + W / 2, 2.5);
   }
-  const rnd = mulberry(77);
-  for (let x = RIVER.x0 + 10; x < RIVER.x1 - 20; x += 34) { const zc = riverZ(x); if (Math.abs(x) < 30) continue; tree(x, zc - RIVER.w / 2 - 6 - rnd() * 3, rnd, true); tree(x + 15, zc + RIVER.w / 2 + 6 + rnd() * 3, rnd, true); }
-  // bridge: railings, gold lamps and piers along the x=0 road across the water
-  const zc = riverZ(0), b = B(0, zc), z0 = zc - RIVER.w / 2 - 6, z1 = zc + RIVER.w / 2 + 6;
+  for (let x = RIVER.x0 + 6; x < RIVER.x1 - 10; x += 9) {                                // rocks + reeds on both banks
+    if (Math.abs(x) < 22) continue; const zc = riverZ(x), side = rnd() < .5 ? -1 : 1, zb = zc + side * (RIVER.w / 2 + .5 + rnd() * 2), b = B(x, zb);
+    if (rnd() < .5) b.sphere(x, 0, zb, .6 + rnd() * .9, .4 + rnd() * .5, .6 + rnd() * .8, .45 + rnd() * .1, .45 + rnd() * .1, .45, 0, 6, 4);
+    else for (let k = 0; k < 4; k++) b.cyl(x + k * .35, .6, zb + (rnd() - .5) * .8, .04, 1.2 + rnd() * .6, .35, .5, .2, 0, 4);
+  }
+  for (let x = RIVER.x0 + 10; x < RIVER.x1 - 20; x += 26) { const zc = riverZ(x); if (Math.abs(x) < 30) continue; tree(x, zc - RIVER.w / 2 - 9 - rnd() * 4, rnd, true); tree(x + 12, zc + RIVER.w / 2 + 9 + rnd() * 4, rnd, true); }
+  for (const bx of [-620, -310, -120, 180, 330, 520]) {                                   // wooden boats with sails, anchored in the water
+    const zc = riverZ(bx) + (rnd() - .5) * 14, b = B(bx, zc), yaw = rnd() < .5;
+    b.box(bx, .35, zc, 5.4, .7, 1.9, .5, .3, .14, 0, false); b.box(bx, .75, zc, 5, .12, 1.5, .62, .42, .2, 0, false);
+    b.cyl(bx, 2.6, zc, .08, 4.4, .35, .22, .1, 0, 5); b.box(bx + (yaw ? .6 : -.6), 2.6, zc, 2, 3, .06, .96, .95, .9, 0, false);
+  }
+  for (const [dx, side] of DOCKS) { const zb = riverZ(dx) + side * (RIVER.w / 2 + 2.2), b = B(dx, zb);   // wooden jetty on the bank next to each boat
+    b.box(dx, .22, zb, 9, .25, 3.6, .5, .34, .18, 0, false); for (const k of [-4, 4]) for (const s of [-1, 1]) b.cyl(dx + k, .6, zb + s * 1.6, .12, 1.2, .35, .24, .12, 0, 5); }
+  const zc = riverZ(0), b = B(0, zc), z0 = zc - RIVER.w / 2 - 6, z1 = zc + RIVER.w / 2 + 6;   // bridge: railings, gold rail top, piers, lamps
   for (const s of [-1, 1]) { b.box(s * 9.6, .9, zc, .5, 1.1, z1 - z0, .8, .8, .84, 0, false); b.box(s * 9.6, 1.55, zc, .7, .2, z1 - z0, ...GOLD, .4, false); addCol(s * 9.6 - .3, z0, s * 9.6 + .3, z1, 1.6); }
-  for (let t = z0 + 4; t < z1; t += 12) for (const s of [-1, 1]) b.cyl(s * 7, .02, t, .8, .08, .3, .3, .33, 0, 5);
-  MAPX.push((g, X, k) => { g.strokeStyle = '#1f6f9a'; g.lineWidth = RIVER.w * k; g.beginPath(); for (let x = RIVER.x0; x <= RIVER.x1; x += 20) { const px = X(x), pz = X(riverZ(x)); x === RIVER.x0 ? g.moveTo(px, pz) : g.lineTo(px, pz); } g.stroke(); });
+  for (let t = z0 + 4; t < z1; t += 12) for (const s of [-1, 1]) { b.cyl(s * 7, .02, t, .8, .08, .3, .3, .33, 0, 5); lampPost(s * 9.6, t); }
+  MAPX.push((g, X, k) => { g.strokeStyle = '#1f6f9a'; g.lineWidth = RIVER.w * k; g.lineJoin = 'round'; g.beginPath(); for (let x = RIVER.x0; x <= RIVER.x1; x += 20) { const px = X(x), pz = X(riverZ(x)); x === RIVER.x0 ? g.moveTo(px, pz) : g.lineTo(px, pz); } g.stroke(); });
+}
+
+/* moving ripples: light streaks that slide along the river near Sheru (called every frame from the render pass) */
+function drawRiverRipples(ms) {
+  const p = G.player, px = p.veh ? p.veh.x : p.x, pz = p.veh ? p.veh.z : p.z; if (Math.abs(pz - riverZ(px)) > 170) return;
+  const t = performance.now() / 1000, base = Math.round(px / 10) * 10;
+  for (let i = -14; i <= 14; i++) {
+    const x = base + i * 10, zc = riverZ(x), ph = (t * .5 + i * .37) % 1, off = Math.sin(i * 12.9 + 4.1) * RIVER.w * .38;
+    ms.reset().T(x + ph * 8, .05, zc + off).S(3.2 + Math.sin(i * 3.3) * 1.2, .01, .22); prim('cube', ms, [.85, .96, 1], .9, 0, .5, .5 * (1 - Math.abs(ph - .5) * 1.6));
+  }
 }
 
 /* jungle: thousands of trees, bushes, a dirt track and a stone temple */

@@ -45,7 +45,7 @@ function updateCrowd(dt, pl) {
     a.dir = v.dir !== undefined ? v.dir : a.dir;
   }
   if (inCity && nt < P.traf && Math.random() < .3) {
-    const e = spawnOnRoad(px, pz, 80, 220, false); if (e) { const v = mkVeh(pick(TRAFFIC_KEYS.slice(0, 4)), e.x, e.z, DIRYAW[e.dir], pick(TRAFFIC_COLS)); v.dir = e.dir; v.tl = e.tl; v.ai = { traffic: 1, dir: e.dir, spd: rr(9, 16), cur: 0 }; }
+    const e = spawnOnRoad(px, pz, 80, 220, false); if (e) { const v = mkVeh(pick(TRAFFIC_KEYS), e.x, e.z, DIRYAW[e.dir], pick(TRAFFIC_COLS)); v.dir = e.dir; v.tl = e.tl; v.ai = { traffic: 1, dir: e.dir, spd: rr(9, 16), cur: 0 }; }
   }
 }
 /* traffic cars use walkRoad via their own object; bridge dir/tl */

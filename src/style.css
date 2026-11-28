@@ -16,7 +16,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:'Treb
 .mb{pointer-events:auto;padding:13px 18px;background:var(--glass);border:1px solid var(--line);border-radius:12px;color:#fff1c8;font-size:15px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;text-align:left;backdrop-filter:blur(6px);transition:.2s;font-weight:600}
 .mb:hover,.mb:active{background:linear-gradient(90deg,rgba(245,197,66,.28),rgba(14,14,20,.6));transform:translateX(6px);border-color:var(--gold)}
 .mb.dis{opacity:.35;pointer-events:none}.mb.main{background:linear-gradient(90deg,#c9922a,#f5c542);color:#1a1204}
-#hud{position:absolute;inset:0;pointer-events:none;z-index:10}
+#hud{position:absolute;inset:0;pointer-events:none;z-index:14}
 .gl{background:var(--glass);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(5px)}
 #stats{position:absolute;left:max(10px,env(safe-area-inset-left));top:10px;width:min(44vw,250px);padding:8px 10px;font-size:12px}
 .bw{height:9px;background:rgba(255,255,255,.12);border-radius:6px;overflow:hidden;margin:4px 0}.bw i{display:block;height:100%;width:100%;transition:width .15s}
@@ -83,3 +83,10 @@ input[type=range]{touch-action:none!important}
 #rot button{touch-action:manipulation}
 /* speedometer: bottom-left next to the minimap so it never hides the driving buttons */
 #speed{right:auto;left:max(170px,calc(env(safe-area-inset-left) + 160px));bottom:14px;text-align:left;font-size:38px}
+
+/* name box: shown before a new game */
+#nameBox{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;touch-action:auto}
+#nameBox.hidden{display:none}
+.nb{width:min(86vw,360px);display:flex;flex-direction:column;gap:10px;padding:20px;background:var(--glass);border:1px solid var(--line);border-radius:16px;text-align:center}
+.nb h3{margin:0;font-size:22px}.nb p{margin:0;font-size:12px;opacity:.7}
+.nb input{padding:12px;border-radius:10px;border:1px solid var(--gold);background:#0b0f1a;color:#fff;font-size:18px;text-align:center;outline:none}

@@ -1,7 +1,7 @@
 /* ===== Input: keyboard, mouse (pointer lock), touch joystick & buttons ===== */
 const IN = { keys: {}, p: {}, dx: 0, dy: 0, jx: 0, jy: 0, touchHold: {}, touch: false, lookT: 0 };
 const take = n => { const v = IN.p[n]; IN.p[n] = 0; return v; };
-const KEYEDGE = { KeyE: 'act', KeyF: 'veh', KeyJ: 'punch', KeyK: 'kick', KeyC: 'dodge', KeyH: 'horn', KeyG: 'gun', KeyR: 'fire', Space: 'jump', Enter: 'act' };
+const KEYEDGE = { KeyE: 'act', KeyF: 'veh', KeyJ: 'punch', KeyK: 'kick', KeyC: 'dodge', KeyH: 'horn', KeyG: 'gun', KeyV: 'cam', KeyR: 'fire', Space: 'jump', Enter: 'act' };
 function isTouchDevice() { return ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.matchMedia && matchMedia('(pointer:coarse)').matches); }
 function applyTouchMode() {
   const on = SET.touch === 'on' || (SET.touch === 'auto' && isTouchDevice()); IN.touch = on;
@@ -39,7 +39,7 @@ function initInput() {
   const lend = e => { if (e.pointerId === lid) lid = null; }; look.addEventListener('pointerup', lend); look.addEventListener('pointercancel', lend);
   // touch buttons
   document.querySelectorAll('.tb').forEach(b => {
-    const k = b.dataset.k; b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add('p'); auInit(); if (k === 'sprint') { IN.sprintT = !IN.sprintT; b.classList.toggle('on', IN.sprintT); toast(IN.sprintT ? '⚡ Run ON' : 'Run OFF', 'good'); return; } IN.touchHold[k] = 1; if (['act', 'veh', 'punch', 'kick', 'dodge', 'horn', 'jump', 'gun', 'fire'].includes(k)) IN.p[k] = 1; });
+    const k = b.dataset.k; b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add('p'); auInit(); if (k === 'cam') { camCycle(); return; } if (k === 'sprint') { IN.sprintT = !IN.sprintT; b.classList.toggle('on', IN.sprintT); toast(IN.sprintT ? '⚡ Run ON' : 'Run OFF', 'good'); return; } IN.touchHold[k] = 1; if (['act', 'veh', 'punch', 'kick', 'dodge', 'horn', 'jump', 'gun', 'fire'].includes(k)) IN.p[k] = 1; });
     const up = e => { b.classList.remove('p'); IN.touchHold[k] = 0; }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
   });
   // try to go fullscreen + lock landscape (works on Android Chrome after a tap)

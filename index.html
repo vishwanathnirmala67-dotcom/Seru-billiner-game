@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta charset="utf-8"><title>SHERU — The Billionaire King</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>SHERU — The Billionaire King</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#000000">
 <style>:root{--gold:#f5c542;--gold2:#c9922a;--bk:#07070a;--glass:rgba(14,14,20,.62);--line:rgba(245,197,66,.35)}
@@ -19,7 +19,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:'Treb
 .mb{pointer-events:auto;padding:13px 18px;background:var(--glass);border:1px solid var(--line);border-radius:12px;color:#fff1c8;font-size:15px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;text-align:left;backdrop-filter:blur(6px);transition:.2s;font-weight:600}
 .mb:hover,.mb:active{background:linear-gradient(90deg,rgba(245,197,66,.28),rgba(14,14,20,.6));transform:translateX(6px);border-color:var(--gold)}
 .mb.dis{opacity:.35;pointer-events:none}.mb.main{background:linear-gradient(90deg,#c9922a,#f5c542);color:#1a1204}
-#hud{position:absolute;inset:0;pointer-events:none;z-index:10}
+#hud{position:absolute;inset:0;pointer-events:none;z-index:14}
 .gl{background:var(--glass);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(5px)}
 #stats{position:absolute;left:max(10px,env(safe-area-inset-left));top:10px;width:min(44vw,250px);padding:8px 10px;font-size:12px}
 .bw{height:9px;background:rgba(255,255,255,.12);border-radius:6px;overflow:hidden;margin:4px 0}.bw i{display:block;height:100%;width:100%;transition:width .15s}
@@ -86,8 +86,20 @@ input[type=range]{touch-action:none!important}
 #rot button{touch-action:manipulation}
 /* speedometer: bottom-left next to the minimap so it never hides the driving buttons */
 #speed{right:auto;left:max(170px,calc(env(safe-area-inset-left) + 160px));bottom:14px;text-align:left;font-size:38px}
-</style></head><body><div id="app">
+
+/* name box: shown before a new game */
+#nameBox{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;touch-action:auto}
+#nameBox.hidden{display:none}
+.nb{width:min(86vw,360px);display:flex;flex-direction:column;gap:10px;padding:20px;background:var(--glass);border:1px solid var(--line);border-radius:16px;text-align:center}
+.nb h3{margin:0;font-size:22px}.nb p{margin:0;font-size:12px;opacity:.7}
+.nb input{padding:12px;border-radius:10px;border:1px solid var(--gold);background:#0b0f1a;color:#fff;font-size:18px;text-align:center;outline:none}
+</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0f1a"></head><body><div id="app">
 <canvas id="gl"></canvas>
+<div id="nameBox" class="hidden"><div class="nb">
+  <h3 class="gt">Apna naam likho</h3><p>Is naam se tumhari profile banegi</p>
+  <input id="nameIn" maxlength="14" placeholder="Jaise: Vishwanath" autocomplete="off">
+  <div class="mb main" data-a="namego">▶ Start</div><div class="mb" data-a="nameno">Cancel</div>
+</div></div>
 <div id="menu" class="screen hidden"><div class="wrap">
   <h1 class="gt">SHERU</h1><h2 class="gt" style="margin:0;font-size:min(5.4vw,28px);letter-spacing:.3em">THE BILLIONAIRE KING</h2>
   <p class="tag">FROM ZERO TO THE KING OF TRILLIONS</p>
@@ -122,6 +134,7 @@ input[type=range]{touch-action:none!important}
   <div class="tb f" data-k="fire" style="right:250px;bottom:20px;width:76px;height:76px;border-color:#ff5a3a"><span>🔫</span>FIRE</div>
   <div class="tb f" data-k="dodge" style="right:172px;bottom:26px"><span>💨</span>DODGE</div>
   <div class="tb f" data-k="sprint" style="right:16px;bottom:112px"><span>⚡</span>RUN</div>
+  <div class="tb a" data-k="cam" style="right:84px;bottom:186px"><span>📷</span>CAM</div>
   <div class="tb a" data-k="act" style="right:16px;bottom:186px"><span>✋</span>E</div>
   <div class="tb a" data-k="veh" style="right:96px;bottom:170px"><span>🚪</span>F</div>
   <div class="tb v" data-k="hand" style="right:16px;bottom:26px;width:68px;height:68px"><span>🅿</span>BRAKE</div>
@@ -552,7 +565,9 @@ const LOCS = [
   { id: 'tower', n: 'Sheru Tower (HQ)', lvl: 2, x: 60, z: 30, ic: '🏢' }, { id: 'mall', n: 'Golden Mall', lvl: 3, x: -180, z: 0, ic: '🛍️' },
   { id: 'beach', n: 'Beach Resort', lvl: 4, x: 520, z: 0, ic: '🏖️' }, { id: 'desert', n: 'Desert Race Track', lvl: 5, x: -600, z: 0, ic: '🏜️' },
   { id: 'airport', n: 'Private Airport', lvl: 6, x: 0, z: -560, ic: '✈️' }, { id: 'mansion', n: 'Royal Mansions', lvl: 7, x: 420, z: 358, ic: '🏰' },
-  { id: 'tunnel', n: 'Underground Racing', lvl: 8, x: -420, z: 358, ic: '🏁' }, { id: 'skyline', n: 'Skyline Arena', lvl: 9, x: 180, z: 118, ic: '🥊' }
+  { id: 'tunnel', n: 'Underground Racing', lvl: 8, x: -420, z: 358, ic: '🏁' }, { id: 'skyline', n: 'Skyline Arena', lvl: 9, x: 180, z: 118, ic: '🥊' },
+  { id: 'metro', n: 'Metro Station (Elevated)', lvl: 1, x: -180, z: -17, ic: '🚇' }, { id: 'metro2', n: 'Metro Underground (stairs)', lvl: 1, x: -60, z: -10.6, ic: '🚇' },
+  { id: 'river', n: 'River Dock (Speedboats)', lvl: 1, x: -60, z: 722, ic: '🚤' }, { id: 'jungle', n: 'Jungle Temple', lvl: 2, x: -440, z: 845, ic: '🌴' }
 ];
 const ACH = [
   { id: 'a1', n: 'The Rise', d: 'Complete your first mission', xp: 100, f: () => S.mission.i >= 1 },
@@ -578,7 +593,7 @@ let S = null, SET = { q: 1, music: .5, sfx: .8, master: .8, sens: 1, invert: fal
 function newState() {
   const prices = {}; ASSETS.forEach(a => prices[a.id] = a.p0);
   return {
-    v: 1, cash: 5000, xp: 0, lvl: 1, sp: 0, up: { hp: 0, sta: 0, str: 0, spd: 0 }, biz: {}, props: {}, veh: { cruiser: true }, regions: 0,
+    v: 1, name: 'SHERU', named: false, cash: 5000, xp: 0, lvl: 1, sp: 0, up: { hp: 0, sta: 0, str: 0, spd: 0 }, biz: {}, props: {}, veh: { cruiser: true }, regions: 0,
     stocks: {}, prices, mission: { i: 0, step: 0 }, ach: {}, bagsTaken: {}, stats: { kills: 0, dist: 0, bags: 0, races: 0, heli: 0, play: 0, earned: 0 },
     pos: { x: -60, z: -12, yaw: 0 }, tod: 9.5, t: Date.now()
   };
@@ -767,7 +782,7 @@ function genWorld() {
   // --- blocks
   for (let i = -4; i < 4; i++) for (let j = -4; j < 4; j++) genBlock(i * 120 + 60, j * 120 + 60);
   genOutskirts();
-  genNature();      // river, bridge, jungle, highway, pools, helipads, crosswalks (05-world2.js)
+  genNature(); genMetro();      // river, bridge, jungle, highway, pools, helipads, crosswalks (05-world2.js)
   // mountains (always visible silhouette)
   { const mb = new MB(), r = mulberry(9); for (let i = 0; i < 26; i++) { const a = i / 26 * TAU, R2 = 1350 + r() * 200, hgt = 140 + r() * 260, rad = 220 + r() * 160, s = .6 + r() * .25;
     mb.cone(Math.cos(a) * R2, hgt / 2 - 10, Math.sin(a) * R2, rad, hgt, .55 * s, .42 * s, .35 * s, 0, 7); } MOUNT.push(mb.finish()); }
@@ -901,6 +916,7 @@ function bakeMap() {
      z >  745  Jungle (dense trees, dirt track, temple)  x -880 .. -30
 */
 const MAPX = [];                       // little drawing functions run when the minimap is baked
+const DOCKS = [[-60, 1], [120, -1], [-250, 1], [300, 1]];   // [x, bank side] where free speedboats are moored
 const HELIPADS = [[590, 520], [-30, 790]];
 const HWY = { z: 560, half: 20, x0: -880, x1: 640 };
 const RIVER = { z: 700, w: 44, amp: 18, x0: -900, x1: 660 };
@@ -936,23 +952,47 @@ function genHighway() {
   MAPX.push((g, X, k) => { g.fillStyle = '#2a2b30'; g.fillRect(X(HWY.x0), X(z - h), (HWY.x1 - HWY.x0) * k, h * 2 * k); });
 }
 
-/* river: stepped water strips following a sine curve, sandy banks, palms, walls so nobody walks into the water, bridge on x=0 */
+/* river: smooth meander (4 m strips), 3 depth shades, foam + wet sand + grass banks, rocks, reeds, boats,
+   walls so nobody walks into the water, and a bridge on the x=0 road. Moving ripples are drawn each frame (drawRiverRipples). */
 function genRiver() {
-  const seg = 10, bridgeHalf = 14;
+  const seg = 4, bridgeHalf = 14, rnd = mulberry(77);
   for (let x = RIVER.x0; x < RIVER.x1; x += seg) {
-    const cx = x + seg / 2, zc = riverZ(cx), b = B(cx, zc);
-    b.flat(cx, .015, zc, seg + .2, RIVER.w + 14, .86, .78, .55);                       // sandy banks
-    b.flat(cx, .03, zc, seg + .2, RIVER.w, .06, .36, .55, .12);                        // water (slight glow so it reads at night)
-    b.flat(cx, .035, zc + Math.sin(cx / 7) * 8, seg * .6, .8, .5, .8, .95, .2);         // glints
-    if (Math.abs(cx) > bridgeHalf + seg) addCol(x, zc - RIVER.w / 2, x + seg, zc + RIVER.w / 2, 2.5);
+    const cx = x + seg / 2, zc = riverZ(cx), W = RIVER.w, b = B(cx, zc), e = seg + .15;
+    b.flat(cx, .012, zc, e, W + 22, .3, .5, .2);                                         // grass strip along the bank
+    b.flat(cx, .016, zc, e, W + 10, .62, .55, .38);                                      // wet sand
+    b.flat(cx, .03, zc, e, W + 1.6, .92, .95, .95, .3);                                  // foam line at the edge
+    b.flat(cx, .034, zc, e, W - 1, .1, .5, .62, .12);                                    // shallow water (light)
+    b.flat(cx, .038, zc, e, W * .62, .06, .38, .55, .12);                                // medium depth
+    b.flat(cx, .042, zc, e, W * .3, .03, .24, .42, .1);                                  // deep centre (dark)
+    if (((x - RIVER.x0) / seg) % 2 === 0 && Math.abs(cx) > bridgeHalf + 8) addCol(x, zc - W / 2, x + seg * 2, zc + W / 2, 2.5);
   }
-  const rnd = mulberry(77);
-  for (let x = RIVER.x0 + 10; x < RIVER.x1 - 20; x += 34) { const zc = riverZ(x); if (Math.abs(x) < 30) continue; tree(x, zc - RIVER.w / 2 - 6 - rnd() * 3, rnd, true); tree(x + 15, zc + RIVER.w / 2 + 6 + rnd() * 3, rnd, true); }
-  // bridge: railings, gold lamps and piers along the x=0 road across the water
-  const zc = riverZ(0), b = B(0, zc), z0 = zc - RIVER.w / 2 - 6, z1 = zc + RIVER.w / 2 + 6;
+  for (let x = RIVER.x0 + 6; x < RIVER.x1 - 10; x += 9) {                                // rocks + reeds on both banks
+    if (Math.abs(x) < 22) continue; const zc = riverZ(x), side = rnd() < .5 ? -1 : 1, zb = zc + side * (RIVER.w / 2 + .5 + rnd() * 2), b = B(x, zb);
+    if (rnd() < .5) b.sphere(x, 0, zb, .6 + rnd() * .9, .4 + rnd() * .5, .6 + rnd() * .8, .45 + rnd() * .1, .45 + rnd() * .1, .45, 0, 6, 4);
+    else for (let k = 0; k < 4; k++) b.cyl(x + k * .35, .6, zb + (rnd() - .5) * .8, .04, 1.2 + rnd() * .6, .35, .5, .2, 0, 4);
+  }
+  for (let x = RIVER.x0 + 10; x < RIVER.x1 - 20; x += 26) { const zc = riverZ(x); if (Math.abs(x) < 30) continue; tree(x, zc - RIVER.w / 2 - 9 - rnd() * 4, rnd, true); tree(x + 12, zc + RIVER.w / 2 + 9 + rnd() * 4, rnd, true); }
+  for (const bx of [-620, -310, -120, 180, 330, 520]) {                                   // wooden boats with sails, anchored in the water
+    const zc = riverZ(bx) + (rnd() - .5) * 14, b = B(bx, zc), yaw = rnd() < .5;
+    b.box(bx, .35, zc, 5.4, .7, 1.9, .5, .3, .14, 0, false); b.box(bx, .75, zc, 5, .12, 1.5, .62, .42, .2, 0, false);
+    b.cyl(bx, 2.6, zc, .08, 4.4, .35, .22, .1, 0, 5); b.box(bx + (yaw ? .6 : -.6), 2.6, zc, 2, 3, .06, .96, .95, .9, 0, false);
+  }
+  for (const [dx, side] of DOCKS) { const zb = riverZ(dx) + side * (RIVER.w / 2 + 2.2), b = B(dx, zb);   // wooden jetty on the bank next to each boat
+    b.box(dx, .22, zb, 9, .25, 3.6, .5, .34, .18, 0, false); for (const k of [-4, 4]) for (const s of [-1, 1]) b.cyl(dx + k, .6, zb + s * 1.6, .12, 1.2, .35, .24, .12, 0, 5); }
+  const zc = riverZ(0), b = B(0, zc), z0 = zc - RIVER.w / 2 - 6, z1 = zc + RIVER.w / 2 + 6;   // bridge: railings, gold rail top, piers, lamps
   for (const s of [-1, 1]) { b.box(s * 9.6, .9, zc, .5, 1.1, z1 - z0, .8, .8, .84, 0, false); b.box(s * 9.6, 1.55, zc, .7, .2, z1 - z0, ...GOLD, .4, false); addCol(s * 9.6 - .3, z0, s * 9.6 + .3, z1, 1.6); }
-  for (let t = z0 + 4; t < z1; t += 12) for (const s of [-1, 1]) b.cyl(s * 7, .02, t, .8, .08, .3, .3, .33, 0, 5);
-  MAPX.push((g, X, k) => { g.strokeStyle = '#1f6f9a'; g.lineWidth = RIVER.w * k; g.beginPath(); for (let x = RIVER.x0; x <= RIVER.x1; x += 20) { const px = X(x), pz = X(riverZ(x)); x === RIVER.x0 ? g.moveTo(px, pz) : g.lineTo(px, pz); } g.stroke(); });
+  for (let t = z0 + 4; t < z1; t += 12) for (const s of [-1, 1]) { b.cyl(s * 7, .02, t, .8, .08, .3, .3, .33, 0, 5); lampPost(s * 9.6, t); }
+  MAPX.push((g, X, k) => { g.strokeStyle = '#1f6f9a'; g.lineWidth = RIVER.w * k; g.lineJoin = 'round'; g.beginPath(); for (let x = RIVER.x0; x <= RIVER.x1; x += 20) { const px = X(x), pz = X(riverZ(x)); x === RIVER.x0 ? g.moveTo(px, pz) : g.lineTo(px, pz); } g.stroke(); });
+}
+
+/* moving ripples: light streaks that slide along the river near Sheru (called every frame from the render pass) */
+function drawRiverRipples(ms) {
+  const p = G.player, px = p.veh ? p.veh.x : p.x, pz = p.veh ? p.veh.z : p.z; if (Math.abs(pz - riverZ(px)) > 170) return;
+  const t = performance.now() / 1000, base = Math.round(px / 10) * 10;
+  for (let i = -14; i <= 14; i++) {
+    const x = base + i * 10, zc = riverZ(x), ph = (t * .5 + i * .37) % 1, off = Math.sin(i * 12.9 + 4.1) * RIVER.w * .38;
+    ms.reset().T(x + ph * 8, .05, zc + off).S(3.2 + Math.sin(i * 3.3) * 1.2, .01, .22); prim('cube', ms, [.85, .96, 1], .9, 0, .5, .5 * (1 - Math.abs(ph - .5) * 1.6));
+  }
 }
 
 /* jungle: thousands of trees, bushes, a dirt track and a stone temple */
@@ -1000,6 +1040,141 @@ function genNature() {
   const rnd = mulberry(31);
   pool(400, 394, 22, 10, rnd); pool(440, 394, 22, 10, rnd);                           // mansion pools (mansion at 420,420)
   for (const z of [330, 390, 450]) { house(590, z, rnd); pool(558, z, 14, 8, rnd); }  // beach villas, each with a pool
+}
+
+/* =====================================================================
+   METRO  (05-world3.js)
+   Line 1 "Red Line"  : ELEVATED train on a bridge (viaduct) over the main road, 3 stations.
+   Line 2 "Blue Line" : UNDERGROUND train in a tunnel hall (desert), 2 stations.
+   How to use in game: walk to a station sign (glowing beam) → press E → you ride the train.
+   While riding: press F at a stop to get off.
+   ===================================================================== */
+const METRO_FARE = 20;
+const METRO = {
+  lines: [
+    { id: 'L1', name: 'Red Line (Elevated)', z: 0, y: 10.2, col: [.9, .12, .12], under: false,
+      st: [{ x: -420, n: 'West Gate' }, { x: -180, n: 'Golden Mall' }, { x: 300, n: 'East End' }] },
+    { id: 'L2', name: 'Blue Line (Underground)', z: -300, y: .1, col: [.15, .45, 1], under: true,
+      st: [{ x: -780, n: 'Plaza Underground', up: { x: -60, z: -14 } }, { x: -620, n: 'Airport Underground', up: { x: -13, z: -500 } }] }
+  ]
+};
+// where Sheru lands when he gets off + where the street entrance is
+for (const L of METRO.lines) for (const s of L.st) { s.exit = L.under ? { x: s.x, z: L.z - 5.2 } : { x: s.x, z: -13.5 }; }
+const TRAINS = [];     // one moving train per line
+const CAR_LEN = 16;    // one metro coach (3 coaches per train)
+
+/* ---------- build the static world (stations, bridge, tunnel) ---------- */
+function genMetro() {
+  const CON = [.56, .56, .6], DK = [.2, .2, .23];
+  const L1 = METRO.lines[0], L2 = METRO.lines[1];
+  // --- elevated bridge: deck, edge walls, two rails, power poles
+  for (let x = L1.st[0].x - 90; x < L1.st[2].x + 90; x += 40) {
+    const xc = x + 20, b = B(xc, 0);
+    b.box(xc, 9.6, 0, 40.2, 1.2, 8, ...CON, 0, false);                                                       // concrete deck
+    for (const s of [-1, 1]) { b.box(xc, 10.7, s * 3.85, 40.2, .9, .3, .7, .7, .72, 0, false); b.box(xc, 10.35, s * .75, 40.2, .14, .12, .35, .35, .38, 0, false); }   // wall + rail
+    b.box(xc, 10.27, 0, 40.2, .06, 4, .12, .12, .14, 0, false);                                              // dark track bed
+  }
+  for (let x = L1.st[0].x - 90; x < L1.st[2].x + 90; x += 30) {
+    if (Math.abs(((x % 120) + 120) % 120) < 14 || Math.abs(((x % 120) + 120) % 120 - 120) < 14) continue;   // no pillar in the middle of a crossroad
+    const b = B(x, 0); b.cyl(x, 4.5, 0, .8, 9, ...CON, 0, 8); b.box(x, 9.0, 0, 2.6, .6, 6, ...CON, 0, false); addCol(x - .9, -.9, x + .9, .9, 9);
+  }
+  for (let x = L1.st[0].x - 80; x < L1.st[2].x + 80; x += 30) { const b = B(x, 0); b.cyl(x, 12.4, 3.6, .08, 4.4, .4, .4, .45, 0, 5); b.box(x, 14.5, 3.0, .1, .1, 1.4, .4, .4, .45, 0, false); }
+  // --- elevated stations
+  for (const s of L1.st) {
+    const b = B(s.x, 0), c = L1.col;
+    b.box(s.x, 9.95, 0, 58, .5, 15, .72, .72, .75, 0, false);                                              // wide platform slab
+    b.box(s.x, 15.2, 0, 60, .5, 16.4, .88, .88, .92, 0, false);                                            // roof
+    b.box(s.x, 14.85, -8.2, 60, .35, .25, ...c, .8, false); b.box(s.x, 14.85, 8.2, 60, .35, .25, ...c, .8, false);   // coloured roof edge
+    for (let k = -24; k <= 24; k += 12) for (const z of [-7, 7]) b.box(s.x + k, 12.6, z, .5, 5.2, .5, .75, .75, .8, 0, false);   // roof columns
+    for (const z of [-7.4, 7.4]) b.box(s.x, 11.4, z, 58, 1.0, .15, .5, .75, .95, .5, false);              // glass safety screen
+    b.box(s.x, 13.6, -8.3, 16, 1.9, .25, ...c, .9, false);                                                 // big name board (red glowing)
+    b.box(s.x, 13.6, 8.3, 16, 1.9, .25, ...c, .9, false);
+    for (let k = -18; k <= 18; k += 9) b.box(s.x + k, 10.5, 5.6, 2.2, .45, .6, .3, .2, .1, 0, false);     // benches
+    // street level: lift tower + ticket kiosk (glowing beam marks the spot)
+    b.box(s.x + 24, 6, -12.6, 4, 12, 3.4, .5, .72, .9, .45, false); b.box(s.x + 24, 12.2, -12.6, 4.6, .5, 4, ...CON, 0, false);
+    b.box(s.x + 24, 10, -9.9, 3.6, 2.2, .2, .3, .9, .5, 0, false);
+    b.box(s.x, 1.6, -13.4, 9, 3.2, 3.2, .85, .85, .9, 0, false); b.box(s.x, 3.4, -13.4, 9.6, .4, 3.8, ...c, .5, false); b.box(s.x, 2.2, -11.7, 6, 1.2, .2, .1, .3, .5, .6, false);
+    addCol(s.x - 4.5, -15, s.x + 4.5, -11.8, 3.5); addCol(s.x + 22, -14.4, s.x + 26, -10.8, 12);
+  }
+  // --- underground tunnel hall (sealed hall in the west desert with 2 platforms)
+  const x0 = L2.st[0].x - 70, x1 = L2.st[1].x + 70, zc = L2.z;
+  for (let x = x0; x < x1; x += 45) {
+    const w = Math.min(45, x1 - x), xc = x + w / 2, b = B(xc, zc);
+    b.box(xc, .05, zc, w + .1, .1, 18, .2, .2, .23, 0, false);                                             // floor
+    for (const s of [-1, 1]) { b.box(xc, .6, zc + s * 5.6, w + .1, 1.0, 5.6, .6, .6, .62, 0, false); b.box(xc, 1.14, zc + s * 3.0, w + .1, .1, .3, 1, .85, .1, .4, false);   // platform + yellow safety line
+      b.box(xc, 3.6, zc + s * 9.2, w + .1, 7.2, .4, .78, .76, .7, 0, false); b.box(xc, 5.6, zc + s * 8.9, w + .1, .25, .25, ...L2.col, .9, false); }   // tiled wall + blue stripe
+    b.box(xc, 7.4, zc, w + .1, .4, 19, .32, .32, .36, 0, false);                                           // ceiling
+    for (const s of [-1, 1]) b.box(xc, 7.1, zc + s * 4, w + .1, .1, .6, 1, .96, .85, 1.3, false);         // light strips
+    for (const s of [-1, 1]) b.box(xc, .22, zc + s * .75, w + .1, .1, .12, .35, .35, .38, 0, false);       // rails
+    for (let k = x; k < x + w; k += 18) for (const s of [-1, 1]) b.box(k, 3.8, zc + s * 7, .7, 6.8, .7, .7, .7, .74, 0, false);   // pillars
+  }
+  { const b = B(x0, zc); b.box(x0 - .2, 3.7, zc, .5, 7.4, 19, .5, .5, .55, 0, false); const b2 = B(x1, zc); b2.box(x1 + .2, 3.7, zc, .5, 7.4, 19, .5, .5, .55, 0, false); }
+  addCol(x0 - .6, zc - 9.6, x0 + .1, zc + 9.6, 8); addCol(x1 - .1, zc - 9.6, x1 + .6, zc + 9.6, 8);
+  for (let x = x0; x < x1; x += 40) { addCol(x, zc - 9.6, x + 40, zc - 9, 8); addCol(x, zc + 9, x + 40, zc + 9.6, 8); }
+  for (const s of L2.st) { const b = B(s.x, zc); for (const z of [-1, 1]) b.box(s.x, 5.0, zc + z * 8.6, 14, 1.5, .2, ...L2.col, 1, false); }   // glowing station name boards
+  // street entrances (stairs down) for the underground line
+  for (const s of L2.st) { const b = B(s.up.x, s.up.z); b.box(s.up.x, 1.5, s.up.z, 5, 3, 4, .2, .2, .25, 0, false); b.box(s.up.x, 3.2, s.up.z, 5.6, .4, 4.6, ...L2.col, .9, false); b.box(s.up.x, 1.2, s.up.z + 2.05, 2.6, 2.2, .1, .02, .02, .03, 0, false); addCol(s.up.x - 2.5, s.up.z - 2, s.up.x + 2.5, s.up.z + 2, 3.4); }
+}
+
+/* ---------- interact spots (added to MARKS in 12-main.js) ---------- */
+function metroMarks(MK) {
+  const L1 = METRO.lines[0], L2 = METRO.lines[1];
+  L1.st.forEach((s, i) => MK.push({ x: s.x, z: -9.4, r: 7, t: 'E — Board ' + L1.name + ' · ' + s.n + ' ($' + METRO_FARE + ')', a: () => metroBoard(0, i) }));
+  L2.st.forEach((s, i) => {
+    MK.push({ x: s.up.x, z: s.up.z + 3.4, r: 5, t: 'E — Metro stairs down: ' + s.n, a: () => metroTeleport(s.exit.x, s.exit.z, 'Underground: ' + s.n) });
+    MK.push({ x: s.x, z: L2.z - 4.9, r: 6, t: 'E — Board ' + L2.name + ' · ' + s.n + ' ($' + METRO_FARE + ')', a: () => metroBoard(1, i) });
+    MK.push({ x: s.x + 22, z: L2.z - 5, r: 4, t: 'E — Stairs up to the street', a: () => metroTeleport(s.up.x, s.up.z + 5, 'Street level') });
+  });
+}
+function metroTeleport(x, z, msg) { const p = G.player; p.x = x; p.z = z; p.y = 0; p.vx = p.vz = 0; playSfx('door'); toast(msg, 'good'); }
+
+/* ---------- trains: run back and forth, stop 8 s at each station ---------- */
+function initMetro() { TRAINS.length = 0; G.ride = null; for (const L of METRO.lines) TRAINS.push({ L, x: L.st[0].x, dir: 1, v: 0, tgt: 1, at: 0, state: 'stop', t: 4 }); }
+function updateMetro(dt) {
+  for (const T of TRAINS) {
+    const st = T.L.st;
+    if (T.state === 'stop') { T.t -= dt; T.v = 0; if (T.t <= 0) { T.dir = T.at === st.length - 1 ? -1 : T.at === 0 ? 1 : T.dir; T.tgt = T.at + T.dir; T.state = 'run'; if (dist(T.x, T.L.z, G.player.x, G.player.z) < 220) playSfx('horn'); } }
+    else {
+      const tx = st[T.tgt].x, d = (tx - T.x) * T.dir, a = 3.2;
+      T.v += clamp(Math.min(22, Math.sqrt(2 * a * Math.max(d, 0)) + .8) - T.v, -a * 2 * dt, a * dt);       // speed up, then slow down smoothly before the station
+      T.x += T.dir * T.v * dt;
+      if ((tx - T.x) * T.dir < .3) { T.x = tx; T.at = T.tgt; T.state = 'stop'; T.t = 9; T.v = 0; if (G.ride && G.ride.T === T) playSfx('door'); }
+    }
+  }
+  const r = G.ride; if (r) { const T = r.T, p = G.player; p.x = T.x; p.z = T.L.z; p.y = T.L.y + .78; p.vx = p.vz = p.vy = 0; p.onGround = true; p.yaw = T.dir > 0 ? PI / 2 : -PI / 2; }
+}
+function metroBoard(li, si) {
+  if (G.ride) return; if (S.cash < METRO_FARE) { toast('Metro ticket costs $' + METRO_FARE, 'bad'); return; }
+  S.cash -= METRO_FARE; const T = TRAINS[li]; G.ride = { T }; playSfx('door'); toast('🚇 Welcome aboard the ' + T.L.name, 'good');
+}
+function metroGetOff() {
+  const r = G.ride; if (!r) return; const T = r.T; if (T.state !== 'stop') { toast('Wait until the train stops', 'bad'); return; }
+  const s = T.L.st[T.at], p = G.player; G.ride = null; p.x = s.exit.x; p.z = s.exit.z; p.y = 0; p.vy = 0; p.onGround = true; playSfx('door'); toast('Got off at ' + s.n, 'good');
+}
+function metroPrompt() {   // text for the bottom prompt while riding
+  const T = G.ride.T, st = T.L.st; return T.state === 'stop' ? { t: 'F — Get off at ' + st[T.at].n, a: metroGetOff } : { t: '🚇 ' + T.L.name + ' → next stop: ' + st[T.tgt].n, a: () => { } };
+}
+
+/* ---------- draw the trains ---------- */
+function drawMetro(ms, px, pz, night) {
+  for (const T of TRAINS) {
+    if (Math.abs(T.x - px) > 420 || Math.abs(T.L.z - pz) > 420) continue;
+    const y = T.L.y, c = T.L.col, yaw = T.dir > 0 ? PI / 2 : -PI / 2;
+    for (let k = -1; k <= 1; k++) {
+      ms.reset().T(T.x + k * (CAR_LEN + .7) * T.dir, y, T.L.z).RY(yaw);
+      const P = (kind, x, yy, z, sx, sy, sz, col, sp, me, em, al) => { ms.push().T(x, yy, z).S(sx, sy, sz); prim(kind, ms, col, sp, me, em, al); ms.pop(); };
+      P('cube', 0, .95, 0, 3.0, 1.2, CAR_LEN, [.93, .93, .95], .8, .3, 0);                                   // lower body
+      P('cube', 0, 1.0, 0, 3.05, .3, CAR_LEN, c, .6, .3, .15);                                              // coloured stripe
+      P('cube', 0, 1.95, 0, 2.96, .95, CAR_LEN - 1, [.12, .28, .45], .9, .6, .12 + night * .7, .5);          // glass windows (see-through)
+      for (let z = -7; z <= 7; z += 3.5) P('cube', 0, 1.95, z, 3.02, .95, .22, [.93, .93, .95], .7, .3, 0);   // window frames
+      P('cube', 0, 2.65, 0, 3.0, .4, CAR_LEN, [.9, .9, .93], .8, .3, 0); P('cube', 0, 3.0, 0, 1.6, .3, 6, [.5, .5, .55], .5, .5, 0);   // roof + AC box
+      P('cube', 0, .6, 0, 2.8, .12, CAR_LEN - .4, [.3, .3, .34], .3, 0, 0);                                  // floor
+      for (const s of [-1, 1]) for (let z = -6; z <= 6; z += 3) P('cube', s * 1.05, .95, z, .6, .45, 1.8, c, .5, 0, 0);   // seats
+      for (const z of [-5.5, 5.5]) P('cube', 0, .3, z, 2.2, .5, 3, [.1, .1, .12], .3, .5, 0);                // bogies (wheels)
+      if (k === 1) { P('cube', 0, 1.2, CAR_LEN / 2 + .02, 1.9, .5, .1, [.1, .1, .12], .5, 0, 0); for (const s of [-1, 1]) P('sphere', s * 1.0, 1.0, CAR_LEN / 2 + .1, .22, .22, .22, [1, 1, .85], .2, 0, 1.2 + night); }   // front lights
+      if (k === -1) for (const s of [-1, 1]) P('sphere', s * 1.0, 1.0, -CAR_LEN / 2 - .1, .2, .2, .2, [1, .05, .05], .2, 0, 1.2);                                      // tail lights
+    }
+  }
 }
 
 /* ===== Anthropomorphic lion characters (procedural, animated) ===== */
@@ -1147,7 +1322,7 @@ const VEH = {
   skylion: { name: 'Skylion X', cls: 'Helicopter', price: 60e6, lvl: 6, kind: 'heli', max: 45, acc: 0, L: 5, W: 2.2, col: [.96, .96, .98], parts: mkHeli(), wheels: [], desc: 'Executive helicopter' },
   jet: { name: 'Sheru Jet One', cls: 'Private Jet', price: 900e6, lvl: 9, kind: 'jet', max: 110, acc: 0, L: 9, W: 9, col: [.97, .97, .98], parts: mkJet(), wheels: [], desc: 'Long-range private jet' }
 };
-const TRAFFIC_KEYS = ['cruiser', 'titan', 'crimson', 'phantom', 'aurum'];
+const TRAFFIC_KEYS = ['cruiser', 'titan', 'crimson', 'phantom', 'pickup', 'rick', 'cargo', 'bus', 'rick', 'pickup']; // cars on the roads (variety!)
 const TRAFFIC_COLS = [[.9, .9, .92], [.05, .05, .07], [.5, .5, .55], [.7, .1, .1], [.1, .2, .5], [.85, .75, .5], [.15, .35, .2]];
 const VEHS = []; // world vehicles
 function mkVeh(key, x, z, yaw, col, driver) {
@@ -1210,7 +1385,7 @@ function updateJet(v, dt, inp) {
   const imp = vehCollideWorld(v, dt); if (imp > 6) { v.speed *= .3; v.thr = 0; } v.air = v.y > 1.2;
   v.pitch = lerp(v.pitch, air ? -clamp(v.vy * .02, -.35, .35) : 0, dt * 3); v.roll = lerp(v.roll, inp.fx * .45 * (air ? 1 : 0), dt * 3); v.spin += sp * dt / .4; return imp;
 }
-function updateVehPhysics(v, dt, inp) { switch (v.def.kind) { case 'heli': return updateHeli(v, dt, inp); case 'jet': return updateJet(v, dt, inp); default: return updateCar(v, dt, inp); } }
+function updateVehPhysics(v, dt, inp) { switch (v.def.kind) { case 'heli': return updateHeli(v, dt, inp); case 'jet': return updateJet(v, dt, inp); case 'boat': return updateBoat(v, dt, inp); default: return updateCar(v, dt, inp); } }
 const NOINP = { fx: 0, fy: 0, hand: 0, up: 0, down: 0 };
 /* arcade AI steering toward a point → input */
 function aiInput(v, tx, tz, maxFrac, dt) {
@@ -1227,6 +1402,10 @@ function drawVeh(ms, v, night) {
   for (const p of d.parts) { ms.push().T(p[1], p[2], p[3]); if (p[7]) ms.RX(p[7]); if (p[8]) ms.RY(p[8]); if (p[9]) ms.RZ(p[9]); ms.S(p[4], p[5], p[6]); prim(p[0], ms, p[10] === 'b' ? v.col : p[10], p[11], p[12], p[13]); ms.pop(); }
   for (const w of d.wheels) { ms.push().T(w[0], w[1], w[2]); if (w[3]) ms.RY(-v.steer); ms.RX(v.spin).RZ(PI / 2).S(d.wr * 2, d.ww, d.wr * 2); prim('cyl', ms, _wc, .2, 0, 0); ms.pop();
     const sx = w[0] > 0 ? 1 : -1; ms.push().T(w[0] + (d.kind === 'bike' ? 0 : sx * d.ww * .5), w[1], w[2]); if (w[3]) ms.RY(-v.steer); ms.RX(v.spin).RZ(PI / 2).S(d.wr * 1.2, .03, d.wr * 1.2); prim('cyl', ms, _rim, .9, 1, .1); ms.pop(); }
+  if (d.kind === 'boat' && v.driver) { ms.push().T(-.55, .85, -.2); drawLion(ms, PAL.sheru, { ph: 0, spd: 0, sit: 1 }, 0); ms.pop(); }   // Sheru sits at the wheel (visible!)
+  if (d.kind === 'boat' && Math.abs(v.speed) > 3) { const f = Math.min(1, Math.abs(v.speed) / 25), tt = performance.now() / 120;   // bow spray: small white blobs flying up & out
+    for (let i = 0; i < 6; i++) { const u = ((tt + i * 1.7) % 6) / 6, sd = i % 2 ? 1 : -1; ms.push().T(sd * (1.3 + u * 1.2 * f), .35 + Math.sin(u * 3.1) * .6 * f, 3.6 - u * 2.4).S(.3 * (1 - u), .3 * (1 - u), .3 * (1 - u)); prim('sphere', ms, [1, 1, 1], .9, 0, .6, .7 * (1 - u)); ms.pop(); } }
+  if (d.kind === 'boat' && Math.abs(v.speed) > 1.5) { const f = Math.min(1, Math.abs(v.speed) / 20); ms.push().T(0, .06, -d.L / 2 - 1.2 - f * 2).S(d.W * (.8 + f), .01, 2.5 + f * 5); prim('cube', ms, [.95, 1, 1], .9, 0, .5, .45); ms.pop(); }   // white wake behind the boat
   if (d.kind === 'heli') {
     ms.push().T(0, 2.6, 0).RY(v.rotor); part(ms, 'cube', 0, 0, 0, 8, .05, .32, BLK, .3, 0, 0); part(ms, 'cube', 0, 0, 0, .32, .05, 8, BLK, .3, 0, 0); ms.pop();
     ms.push().T(.2, 2.0, -5.7).RX(v.rotor * 1.4); part(ms, 'cube', 0, 0, 0, .05, 1.7, .18, BLK, .3, 0, 0); ms.pop();
@@ -1234,6 +1413,110 @@ function drawVeh(ms, v, night) {
   if (d.kind === 'bike' && v.driver) { ms.push().T(0, .1, -.3); drawLion(ms, PAL.sheru, { ph: 0, spd: 0, sit: 1 }, 1); ms.pop(); }
   if (night > .4 && (v.driver || (v.ai && d.kind === 'car'))) { const L = d.L; ms.push().T(0, .08, L / 2 + 5).S(d.W * 1.5, .02, 10); prim('cube', ms, [1, .95, .7], 0, 0, 1, .08); ms.pop(); }
   ms.pop();
+}
+
+/* ===== More vehicles: JCB digger, trucks, bus, pickup, auto-rickshaw (original simple designs) =====
+   Same format as 07-vehicles.js: parts = list of cp(shape, x,y,z, sx,sy,sz, colour or 'b' = body colour, ...), wheels = [x, y, z, steers?]
+*/
+const GREY = [.25, .25, .28], PAINT = [.93, .93, .95], DARKY = [.15, .13, .1];
+const hlights = (W, y, z) => [cp('cube', -W * .36, y, z, .35, .16, .08, HL, .5, 0, 1), cp('cube', W * .36, y, z, .35, .16, .08, HL, .5, 0, 1)];
+const tlights = (W, y, z) => [cp('cube', -W * .38, y, z, .3, .14, .06, RED, 0, 0, 1), cp('cube', W * .38, y, z, .3, .14, .06, RED, 0, 0, 1)];
+/* wheel list helper: front axle (steers) at zf, rear axles at each z in zr; r = wheel radius, w = width */
+function axles(W, r, w, zf, zr) { const x = W / 2 - w / 2, o = []; for (const s of [-1, 1]) o.push([s * x, r, zf, 1]); for (const z of zr) for (const s of [-1, 1]) o.push([s * x, r, z, 0]); return o; }
+
+function mkJcb() { // yellow backhoe loader: front bucket + rear digging arm
+  return [cp('cube', 0, .95, 0, 2.2, .6, 3.4, 'b', .5, .3), cp('cube', 0, 1.4, 1.0, 1.6, .7, 1.4, 'b', .5, .3), cp('cube', 0, 2.0, -.3, 1.8, 1.4, 1.6, GL_, .9, .8), cp('cube', 0, 2.75, -.3, 2.0, .1, 1.8, 'b', .5, .3),
+    cp('cyl', .7, 2.2, 1.0, .12, 1.2, .12, BLK), cp('cube', -.95, 1.2, 2.5, .16, .16, 2.2, 'b'), cp('cube', .95, 1.2, 2.5, .16, .16, 2.2, 'b'), cp('cube', 0, .65, 3.5, 2.4, .6, .9, GREY, .6, .6), cp('cube', 0, 1.0, 3.75, 2.4, .25, .3, GREY, .6, .6),
+    cp('cube', 0, 2.2, -2.3, .35, .35, 2.4, 'b', .5, .3, 0, -.45), cp('cube', 0, 2.7, -3.9, .3, 1.8, .3, 'b', .5, .3, 0, .35), cp('cube', 0, 1.2, -4.9, .9, .7, .7, GREY, .6, .6, 0, -.3),
+    cp('cube', 0, .9, -1.9, 2.0, .5, .7, BLK), ...hlights(1.9, 1.5, 1.72), ...tlights(2.0, 1.2, -1.75)];
+}
+function mkCargo() { // blue cargo truck with a white box body
+  return [cp('cube', 0, .85, 0, 2.2, .4, 7.6, BLK), cp('cube', 0, 1.75, 3.0, 2.4, 1.9, 1.9, 'b', .6, .4), cp('cube', 0, 2.2, 3.97, 2.1, .85, .06, GL_, .9, .8), cp('cube', 0, 1.3, 3.97, 1.8, .5, .06, BLK),
+    cp('cube', 0, 2.25, -.9, 2.5, 2.5, 5.2, PAINT, .5, .2), cp('cube', 0, 1.4, -.9, 2.52, .3, 5.2, 'b'), ...hlights(2.2, 1.0, 3.98), ...tlights(2.3, 1.1, -3.52)];
+}
+function mkDump() { // orange dump truck: cab + tilted tipping bed
+  return [cp('cube', 0, .85, 0, 2.3, .45, 7.2, BLK), cp('cube', 0, 1.8, 2.7, 2.5, 2.0, 1.9, 'b', .5, .3), cp('cube', 0, 2.3, 3.67, 2.2, .85, .06, GL_, .9, .8), cp('cube', 0, 1.3, 3.67, 1.9, .5, .06, BLK),
+    cp('cube', 0, 1.5, -.9, 2.6, .25, 4.8, GREY, .5, .5, 0, .06), cp('cube', -1.25, 2.2, -.95, .15, 1.2, 4.8, GREY, .5, .5, 0, .06), cp('cube', 1.25, 2.2, -.95, .15, 1.2, 4.8, GREY, .5, .5, 0, .06),
+    cp('cube', 0, 2.2, 1.35, 2.6, 1.2, .15, GREY, .5, .5), cp('cube', 0, 2.1, -3.4, 2.6, 1.0, .15, GREY, .5, .5), cp('cyl', 0, 1.6, .9, .18, 1.4, .18, CHR, .9, 1), cp('cube', 0, 2.4, -.5, 2.0, .5, 3.4, DARKY, .2),
+    ...hlights(2.3, 1.0, 3.68), ...tlights(2.3, 1.1, -3.1)];
+}
+function mkBus() { // city bus: long body, window band, destination board
+  return [cp('cube', 0, 1.9, 0, 2.6, 2.6, 10.8, 'b', .5, .3), cp('cube', 0, 2.45, 0, 2.62, .95, 9.8, GL_, .9, .8), cp('cube', 0, 2.3, 5.43, 2.4, 1.3, .06, GL_, .9, .8), cp('cube', 0, 3.25, 0, 2.5, .08, 10.6, PAINT),
+    cp('cube', 0, 1.35, 0, 2.62, .3, 10.8, PAINT, .5, .2), cp('cube', 0, 3.05, 5.44, 1.6, .3, .04, [1, .7, .1], 0, 0, 1), cp('cube', 0, .85, 0, 2.3, .4, 10.4, BLK), ...hlights(2.4, 1.1, 5.43), ...tlights(2.4, 1.3, -5.43)];
+}
+function mkPickup(L, W) { // desert pickup with open bed
+  return [cp('cube', 0, .85, 0, W, .8, L, 'b', .6, .4), cp('cube', 0, 1.55, .6, W * .92, .7, 2.0, GL_, .9, .8), cp('cube', 0, 1.93, .6, W * .93, .06, 2.05, 'b', .6, .4),
+    cp('cube', -W / 2 + .05, 1.4, -1.45, .08, .4, 2.1, 'b'), cp('cube', W / 2 - .05, 1.4, -1.45, .08, .4, 2.1, 'b'), cp('cube', 0, 1.35, -L / 2 + .05, W * .95, .45, .08, 'b'), cp('cube', 0, 1.25, -.6, W * .9, .05, .06, CHR, .9, 1),
+    cp('cube', 0, .95, L / 2 + .12, W * .9, .22, .18, CHR, .9, 1), ...hlights(W, 1.05, L / 2 + .02), ...tlights(W, 1.0, -L / 2)];
+}
+function mkRick() { // yellow-green three-wheeler auto-rickshaw
+  return [cp('cube', 0, .7, -.2, 1.4, .6, 2.0, 'b', .5, .3), cp('cube', 0, 1.0, 1.15, .75, .9, .7, 'b', .5, .3), cp('cube', 0, 1.45, .95, .8, .5, .05, GL_, .9, .8), cp('cube', 0, 1.15, -.5, 1.2, .3, .8, BLK),
+    cp('cube', 0, 1.9, -.2, 1.5, .08, 2.1, DARKY, .2), cp('cube', -.68, 1.5, .5, .05, .85, .05, BLK), cp('cube', .68, 1.5, .5, .05, .85, .05, BLK), cp('cube', -.68, 1.5, -.9, .05, .85, .05, BLK), cp('cube', .68, 1.5, -.9, .05, .85, .05, BLK),
+    cp('sphere', 0, 1.0, 1.5, .14, .14, .1, HL, .5, 0, 1), cp('cube', 0, .85, -1.22, .5, .12, .05, RED, 0, 0, 1)];
+}
+
+VEH.rick = { name: 'Auto Rickshaw', cls: 'Three-wheeler', price: 20e3, lvl: 1, kind: 'car', max: 17, acc: 9, brake: 18, steer: .75, grip: 6, L: 2.9, W: 1.5, wb: 2, wr: .3, ww: .18, col: [.95, .8, .1], parts: mkRick(), wheels: [[0, .3, 1.1, 1], [-.6, .3, -.9, 0], [.6, .3, -.9, 0]], desc: 'Classic city tuk-tuk' };
+VEH.pickup = { name: 'Desert Pickup', cls: 'Pickup', price: 120e3, lvl: 1, kind: 'car', max: 40, acc: 15, brake: 26, steer: .5, grip: 6, L: 5.3, W: 2, wb: 3.2, wr: .45, ww: .3, col: [.15, .35, .2], parts: mkPickup(5.3, 2), wheels: wh4(2, 3.2, .45, .3), desc: 'Tough 4x4 with an open bed' };
+VEH.jcb = { name: 'JCB Digger', cls: 'Construction', price: 300e3, lvl: 2, kind: 'car', max: 16, acc: 8, brake: 20, steer: .5, grip: 6, L: 5.6, W: 2.4, wb: 2.6, wr: .65, ww: .5, col: [1, .78, .05], parts: mkJcb(), wheels: axles(2.4, .65, .5, 1.5, [-1.2]), desc: 'Backhoe loader, bucket and digging arm' };
+VEH.cargo = { name: 'Cargo Truck', cls: 'Truck', price: 500e3, lvl: 2, kind: 'car', max: 28, acc: 9, brake: 22, steer: .35, grip: 5, L: 8, W: 2.5, wb: 5, wr: .5, ww: .3, col: [.1, .3, .7], parts: mkCargo(), wheels: axles(2.5, .5, .3, 2.9, [-1.6, -2.9]), desc: 'Heavy goods truck' };
+VEH.dump = { name: 'Dump Truck', cls: 'Truck', price: 650e3, lvl: 3, kind: 'car', max: 24, acc: 9, brake: 22, steer: .35, grip: 5, L: 7.6, W: 2.6, wb: 4.8, wr: .55, ww: .32, col: [.95, .5, .08], parts: mkDump(), wheels: axles(2.6, .55, .32, 2.7, [-1.4, -2.7]), desc: 'Construction tipper, built like a tank' };
+VEH.bus = { name: 'City Bus', cls: 'Bus', price: 800e3, lvl: 3, kind: 'car', max: 26, acc: 8, brake: 20, steer: .32, grip: 5, L: 11, W: 2.6, wb: 6.8, wr: .5, ww: .3, col: [.85, .1, .12], parts: mkBus(), wheels: axles(2.6, .5, .3, 3.6, [-3.2]), desc: 'Big city bus' };
+
+/* ===== SPEEDBOAT: floats on the river (and the sea mouth), cannot leave the water ===== */
+function mkBoat() { // realistic speedboat: V-hull, pointed bow, teak deck, console + windshield, radar arch, twin outboards. Front = +z
+  const WH = [.96, .97, 1], TEAK = [.55, .34, .16], NAVY = [.05, .1, .22], RDS = [.8, .08, .08];
+  return [
+    cp('cube', 0, .12, -.2, 1.5, .25, 6.2, [.04, .05, .08], .3, .2),                       // dark bottom under the water
+    cp('cube', 0, .55, -.6, 2.4, .8, 5.4, 'b', .85, .5),                                   // main hull (boat colour)
+    cp('cube', -.62, .55, 3.0, 1.2, .8, 2.6, 'b', .85, .5, 0, 0, .42),                     // left bow plate  } together they
+    cp('cube', .62, .55, 3.0, 1.2, .8, 2.6, 'b', .85, .5, 0, 0, -.42),                     // right bow plate } make a pointed V bow
+    cp('cube', 0, .5, 4.0, .5, .75, 1.0, 'b', .85, .5),                                    // bow tip
+    cp('cube', 0, .24, -.5, 2.46, .1, 6.2, RDS, .6, .2),                                   // red waterline stripe
+    cp('cube', 0, .98, -.6, 2.46, .08, 5.3, WH, .9, .3),                                   // white gunwale (top rim)
+    cp('cube', -.62, 1.0, 3.05, 1.25, .08, 2.6, WH, .9, .3, 0, 0, .42), cp('cube', .62, 1.0, 3.05, 1.25, .08, 2.6, WH, .9, .3, 0, 0, -.42),
+    cp('cube', 0, 1.06, 2.9, 1.9, .06, 2.5, TEAK, .35, 0),                                 // wooden foredeck
+    cp('cube', 0, 1.02, -1.6, 2.0, .06, 2.4, TEAK, .35, 0),                                // wooden cockpit floor
+    cp('cube', 0, 1.35, .55, 1.9, .5, 1.5, WH, .9, .4),                                    // console / cabin block
+    cp('cube', 0, 1.88, 1.0, 1.75, .75, .07, [.2, .35, .5], .95, .9, -.62),                // sloped windshield (glass)
+    cp('cube', 0, 1.62, 1.18, 1.85, .09, .1, CHR, .9, 1),                                  // windshield frame
+    cp('cube', 0, 1.65, .75, .6, .2, .18, NAVY, .6, .4, 0, -.5),                           // steering console top
+    cp('cyl', 0, 1.8, .6, .38, .04, .38, BLK, .5, .3, 0, -.9),                             // steering wheel
+    cp('cube', -.55, 1.3, -.7, .75, .5, .8, WH, .8, .3), cp('cube', .55, 1.3, -.7, .75, .5, .8, WH, .8, .3),   // driver + passenger seats
+    cp('cube', -.55, 1.62, -1.05, .72, .5, .14, NAVY, .7, .2), cp('cube', .55, 1.62, -1.05, .72, .5, .14, NAVY, .7, .2),   // seat backs
+    cp('cube', 0, 1.25, -2.55, 2.0, .45, .6, NAVY, .7, .2),                                // rear bench
+    cp('cube', 0, 2.55, -.1, 1.6, .06, .06, CHR, .9, 1), cp('cube', -.8, 2.2, -.1, .06, 1.0, .06, CHR, .9, 1), cp('cube', .8, 2.2, -.1, .06, 1.0, .06, CHR, .9, 1),   // radar arch
+    cp('cube', 0, 2.75, -.1, .5, .12, .3, WH, .6, .2), cp('cyl', 0, 2.95, -.1, .02, .5, .02, CHR, .9, 1),                  // radar box + antenna
+    cp('cyl', 0, 2.1, 4.2, .03, 1.5, .03, CHR, .9, 1), cp('cube', .22, 2.7, 4.2, .4, .26, .02, [.95, .75, .1], .5, 0),     // flag pole + yellow flag
+    cp('cube', -1.0, 1.35, 2.3, .05, .35, .05, CHR, .9, 1), cp('cube', 1.0, 1.35, 2.3, .05, .35, .05, CHR, .9, 1),         // bow rail posts
+    cp('cube', -.95, 1.5, 2.6, .04, .04, 3.0, CHR, .9, 1), cp('cube', .95, 1.5, 2.6, .04, .04, 3.0, CHR, .9, 1),           // side rails
+    cp('sphere', -.95, 1.45, 3.9, .12, .12, .12, [1, .1, .1], 0, 0, 1), cp('sphere', .95, 1.45, 3.9, .12, .12, .12, [.1, 1, .2], 0, 0, 1),   // red/green nav lights
+    cp('cube', 0, .95, -3.25, 2.3, .12, .2, CHR, .9, 1),                                   // transom (back) chrome strip
+    cp('cube', -.55, .75, -3.5, .45, 1.0, .55, BLK, .4, .3), cp('cube', .55, .75, -3.5, .45, 1.0, .55, BLK, .4, .3),       // twin outboard engines
+    cp('cube', -.55, 1.3, -3.5, .5, .25, .6, RDS, .5, .3), cp('cube', .55, 1.3, -3.5, .5, .25, .6, RDS, .5, .3),           // engine covers
+    cp('cyl', -.55, .1, -3.75, .1, .9, .1, GREY, .6, .8), cp('cyl', .55, .1, -3.75, .1, .9, .1, GREY, .6, .8)               // engine legs
+  ];
+}
+VEH.boat = { name: 'Sheru Speedboat', cls: 'Boat', price: 2e6, lvl: 3, kind: 'boat', max: 30, acc: 14, brake: 14, steer: .8, grip: 2, L: 7, W: 2.5, wb: 4, wr: 0, ww: 0, col: [.95, .95, .98], parts: mkBoat(), wheels: [], desc: 'Fast river speedboat with twin engines. Launch it at the river dock.' };
+
+/* where is water? river strip (minus the low bridge) + the wide sea mouth at the east end. Returns true if (x,z) is water the boat may use. */
+function boatWater(x, z) {
+  if (x < RIVER.x1) return x > RIVER.x0 + 6 && Math.abs(z - riverZ(x)) < RIVER.w / 2 - 1.8 && Math.abs(x) > 12;   // |x|<12 = bridge (too low to pass)
+  return x < RIVER.x1 + 120 && Math.abs(z - RIVER.z) < 140;
+}
+function updateBoat(v, dt, inp) {
+  const d = v.def, max = Math.min(inp.boost ? d.max * 1.3 : d.max, MAX_SPEED);
+  let sp = v.speed; if (inp.fy > .05) sp += d.acc * inp.fy * dt; else if (inp.fy < -.05) sp += (sp > 1 ? -d.brake : -d.acc * .5) * -inp.fy * dt; if (inp.boost) sp += d.acc * .5 * dt;
+  if (inp.hand) sp *= 1 - 1.6 * dt; sp *= 1 - .22 * dt; sp = clamp(sp, -max * .4, max);               // water drag
+  v.yaw -= inp.fx * d.steer * clamp(sp / 7, -1, 1) * dt * 1.8; v.steer = inp.fx * .4;
+  const hx = Math.sin(v.yaw), hz = Math.cos(v.yaw);
+  v.vx += (hx * sp - v.vx) * Math.min(1, dt * 2.2); v.vz += (hz * sp - v.vz) * Math.min(1, dt * 2.2);   // boats slide a little in turns
+  v.speed = v.vx * hx + v.vz * hz; v.thr = inp.fy;
+  const nx = v.x + v.vx * dt, nz = v.z + v.vz * dt, tip = [Math.sin(v.yaw) * 2.6, Math.cos(v.yaw) * 2.6];
+  let hit = 0;
+  if (boatWater(nx + tip[0], nz + tip[1])) { v.x = nx; v.z = nz; }
+  else { hit = Math.hypot(v.vx, v.vz); v.vx *= -.3; v.vz *= -.3; v.speed *= .3; }                       // bumped the bank: bounce back
+  const t = performance.now() / 1000; v.y = .03 + Math.sin(t * 2 + v.x * .1) * .03; v.pitch = -.1 * clamp(v.speed / d.max, -.3, 1) + Math.sin(t * 1.7) * .01; v.roll = -inp.fx * clamp(v.speed / d.max, 0, 1) * .12;
+  clampWorld(v); return hit;
 }
 
 /* ===== NPCs, pedestrians, traffic, enemies, pickups, particles ===== */
@@ -1283,7 +1566,7 @@ function updateCrowd(dt, pl) {
     a.dir = v.dir !== undefined ? v.dir : a.dir;
   }
   if (inCity && nt < P.traf && Math.random() < .3) {
-    const e = spawnOnRoad(px, pz, 80, 220, false); if (e) { const v = mkVeh(pick(TRAFFIC_KEYS.slice(0, 4)), e.x, e.z, DIRYAW[e.dir], pick(TRAFFIC_COLS)); v.dir = e.dir; v.tl = e.tl; v.ai = { traffic: 1, dir: e.dir, spd: rr(9, 16), cur: 0 }; }
+    const e = spawnOnRoad(px, pz, 80, 220, false); if (e) { const v = mkVeh(pick(TRAFFIC_KEYS), e.x, e.z, DIRYAW[e.dir], pick(TRAFFIC_COLS)); v.dir = e.dir; v.tl = e.tl; v.ai = { traffic: 1, dir: e.dir, spd: rr(9, 16), cur: 0 }; }
   }
 }
 /* traffic cars use walkRoad via their own object; bridge dir/tl */
@@ -1648,7 +1931,7 @@ function rMissions() {
 }
 function rProfile() {
   const need = xpNeed(S.lvl), t = Math.floor(S.stats.play / 60);
-  return '<div class="grid"><div class="card"><h4 class="gt" style="font-size:22px">🦁 SHERU</h4><div class="d">Anthropomorphic lion · Billionaire in the making</div><div>Level <b class="big">' + S.lvl + '</b></div>' + bar(S.xp / need) + '<div class="sm">' + S.xp + ' / ' + need + ' XP</div>' +
+  return '<div class="grid"><div class="card"><h4 class="gt" style="font-size:22px">🦁 ' + (S.name || 'SHERU').toUpperCase() + '</h4><div class="d">Anthropomorphic lion · Billionaire in the making</div><div>Level <b class="big">' + S.lvl + '</b></div>' + bar(S.xp / need) + '<div class="sm">' + S.xp + ' / ' + need + ' XP</div>' +
     '<div class="row"><span>Skill points</span><b style="color:#ffe08a">' + S.sp + '</b></div><div class="row"><span>Missions</span><span>' + Math.min(S.mission.i, 15) + ' / 15</span></div><div class="row"><span>Enemies defeated</span><span>' + S.stats.kills + '</span></div>' +
     '<div class="row"><span>Distance driven</span><span>' + (S.stats.dist / 1000).toFixed(1) + ' km</span></div><div class="row"><span>Cash bags</span><span>' + S.stats.bags + '</span></div><div class="row"><span>Play time</span><span>' + t + ' min</span></div><div class="row"><span>Total earned</span><span>' + fmt(S.stats.earned) + '</span></div></div>' +
     '<div class="card"><h4>Character Upgrades</h4>' + UPS.map(u => '<div class="row"><span>' + u.ic + ' <b>' + u.name + '</b> <span class="sm">' + u.d + '</span></span><span>' + S.up[u.id] + '/' + u.max + ' <span class="btn ' + (S.sp > 0 && S.up[u.id] < u.max ? '' : 'off') + '" data-a="up:' + u.id + '">+</span></span></div>').join('') + '<div class="sm" style="margin-top:8px">Earn a skill point at every level-up.</div></div>' +
@@ -1694,10 +1977,19 @@ function rSettings() {
     '<div class="card"><h4>Save</h4><div class="d">Autosaves every 30s and on every purchase/mission.</div><span class="btn ' + (G.inGame ? '' : 'off') + '" data-a="save">💾 Save now</span>' + (G.inGame ? '<span class="btn alt" data-a="quit">⏏ Quit to menu</span>' : '') + '<span class="btn alt" data-a="reset">🗑 Delete save</span></div></div>';
 }
 /* ---------- actions (event delegation) ---------- */
+/* ---- ask the player's name, then start a new game with it ---- */
+/* Continue: if this save never got a name, ask once and keep the progress */
+function continueGame() { const s = loadGame(); if (s && !s.named) askName(true); else startGame(false); }
+let NAME_KEEP = false;   // true = only add a name to an old save (do not reset progress)
+function askName(keep) { NAME_KEEP = !!keep;  $('nameBox').classList.remove('hidden'); const i = $('nameIn'); i.value = ''; setTimeout(() => i.focus(), 50); i.onkeydown = e => { if (e.key === 'Enter') nameGo(); }; }
+function nameGo() {
+  const n = $('nameIn').value.replace(/[<>&"']/g, '').trim().slice(0, 14) || 'SHERU';   // clean the text (no html), default SHERU
+  $('nameBox').classList.add('hidden'); startGame(!NAME_KEEP); S.name = n; S.named = true; $('pname').textContent = n.toUpperCase(); saveGame();
+}
 function onAction(a) {
   const [k, x, y] = a.split(':'); playSfx('click');
   switch (k) {
-    case 'play': hasSave() ? startGame(false) : startGame(true); break; case 'continue': startGame(false); break; case 'new': if (!hasSave() || confirm('Start a new game? Your old save will be replaced.')) startGame(true); break;
+    case 'play': hasSave() ? continueGame() : askName(); break; case 'continue': continueGame(); break; case 'new': if (!hasSave() || confirm('Start a new game? Your old save will be replaced.')) askName(); break; case 'namego': nameGo(); break; case 'nameno': $('nameBox').classList.add('hidden'); break;
     case 'hub': if (!S) S = hasSave() ? loadGame() : newState(); calcNet(); hubOpen(x); break; case 'close': hubClose(); break; case 'tab': UI.tab = x; renderHub(); break; case 'emp': UI.emp = x; renderHub(); break;
     case 'up': upgradeSkill(x); renderHub(); break; case 'bbuy': buyBiz(x); calcNet(); renderHub(); break; case 'bup': upBiz(x); calcNet(); renderHub(); break; case 'bhire': hireBiz(x); calcNet(); renderHub(); break;
     case 'pbuy': buyProp(x); calcNet(); renderHub(); break; case 'tbuy': trade(x, +y, true); calcNet(); renderHub(); break; case 'tsell': { const v = (S.stocks[x] || 0) * S.prices[x] * (+y); trade(x, v, false); calcNet(); renderHub(); break; }
@@ -1738,7 +2030,7 @@ function drawMinimap(pl, camYaw) {
 /* ===== Input: keyboard, mouse (pointer lock), touch joystick & buttons ===== */
 const IN = { keys: {}, p: {}, dx: 0, dy: 0, jx: 0, jy: 0, touchHold: {}, touch: false, lookT: 0 };
 const take = n => { const v = IN.p[n]; IN.p[n] = 0; return v; };
-const KEYEDGE = { KeyE: 'act', KeyF: 'veh', KeyJ: 'punch', KeyK: 'kick', KeyC: 'dodge', KeyH: 'horn', KeyG: 'gun', KeyR: 'fire', Space: 'jump', Enter: 'act' };
+const KEYEDGE = { KeyE: 'act', KeyF: 'veh', KeyJ: 'punch', KeyK: 'kick', KeyC: 'dodge', KeyH: 'horn', KeyG: 'gun', KeyV: 'cam', KeyR: 'fire', Space: 'jump', Enter: 'act' };
 function isTouchDevice() { return ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.matchMedia && matchMedia('(pointer:coarse)').matches); }
 function applyTouchMode() {
   const on = SET.touch === 'on' || (SET.touch === 'auto' && isTouchDevice()); IN.touch = on;
@@ -1776,7 +2068,7 @@ function initInput() {
   const lend = e => { if (e.pointerId === lid) lid = null; }; look.addEventListener('pointerup', lend); look.addEventListener('pointercancel', lend);
   // touch buttons
   document.querySelectorAll('.tb').forEach(b => {
-    const k = b.dataset.k; b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add('p'); auInit(); if (k === 'sprint') { IN.sprintT = !IN.sprintT; b.classList.toggle('on', IN.sprintT); toast(IN.sprintT ? '⚡ Run ON' : 'Run OFF', 'good'); return; } IN.touchHold[k] = 1; if (['act', 'veh', 'punch', 'kick', 'dodge', 'horn', 'jump', 'gun', 'fire'].includes(k)) IN.p[k] = 1; });
+    const k = b.dataset.k; b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add('p'); auInit(); if (k === 'cam') { camCycle(); return; } if (k === 'sprint') { IN.sprintT = !IN.sprintT; b.classList.toggle('on', IN.sprintT); toast(IN.sprintT ? '⚡ Run ON' : 'Run OFF', 'good'); return; } IN.touchHold[k] = 1; if (['act', 'veh', 'punch', 'kick', 'dodge', 'horn', 'jump', 'gun', 'fire'].includes(k)) IN.p[k] = 1; });
     const up = e => { b.classList.remove('p'); IN.touchHold[k] = 0; }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
   });
   // try to go fullscreen + lock landscape (works on Android Chrome after a tap)
@@ -1801,11 +2093,14 @@ function newPlayer(x, z, yaw) { return { x, z, y: 0, vy: 0, vx: 0, vz: 0, yaw, h
 /* ---------- game start / quit ---------- */
 function startGame(isNew) {
   auInit(); S = isNew ? newState() : (loadGame() || newState()); applyQuality(SET.q); calcNet();
-  VEHS.length = 0; PEDS.length = 0; ENEMIES.length = 0; BULLETS.length = 0; ARENA.on = false; AMB.t = 25; ZOM.t = 45; IN.sprintT = false; PARTS.length = 0; M.chasers = []; M.rivals = []; M.loaner = null;
-  G.tod = S.tod; G.inGame = true; G.paused = false; G.shake = 0; G.camZoom = 1;
-  G.player = newPlayer(S.pos.x, S.pos.z, S.pos.yaw); const p = G.player; collide(p, .5, 0);
+  initMetro(); VEHS.length = 0; PEDS.length = 0; ENEMIES.length = 0; BULLETS.length = 0; ARENA.on = false; AMB.t = 25; ZOM.t = 45; IN.sprintT = false; PARTS.length = 0; M.chasers = []; M.rivals = []; M.loaner = null;
+  $('pname').textContent = (S.name || 'SHERU').toUpperCase(); G.tod = S.tod; G.inGame = true; G.paused = false; G.shake = 0; G.camZoom = 1; G.camMode = 0; CAM.goal = null;
+  G.player = newPlayer(S.pos.x, S.pos.z, S.pos.yaw); const p = G.player; CAM.sm = null; CAM.tk = undefined; CAM.px = CAM.py = 0; collide(p, .5, 0);
   // fixed world vehicles
-  const heli = mkVeh('skylion', -300, -262, 0); heli.free = 1; HELIPADS.forEach(h => { const hv = mkVeh('skylion', h[0], h[1], 0); hv.free = 1; }); [[-250, -712], [-250, -730]].forEach(a => { const j = mkVeh('jet', a[0], a[1], PI / 2); j.free = 1; });
+  const heli = mkVeh('skylion', -300, -262, 0); heli.free = 1; // a parked row of work vehicles on the west road (free to use)
+  [['jcb', -300], ['dump', -335], ['cargo', -370], ['bus', -410], ['pickup', -440], ['rick', -460]].forEach(a => { const wv = mkVeh(a[0], a[1], 7, PI / 2); wv.free = 1; });
+  DOCKS.forEach(dk => { const bz = riverZ(dk[0]) + dk[1] * (RIVER.w / 2 - 3.4), bv = mkVeh('boat', dk[0], bz, PI / 2); bv.free = 1; });   // speedboats moored at the river docks
+  HELIPADS.forEach(h => { const hv = mkVeh('skylion', h[0], h[1], 0); hv.free = 1; }); [[-250, -712], [-250, -730]].forEach(a => { const j = mkVeh('jet', a[0], a[1], PI / 2); j.free = 1; });
   if (isNew) { S.pos = { x: -60, z: -12, yaw: 0 }; p.x = -60; p.z = -12; p.yaw = 0; }
   spawnOwned('cruiser', true); Object.keys(S.veh).forEach(k => { if (k !== 'cruiser') spawnOwned(k, true); });
   if (!isNew) { const away = Math.min(8 * 3600, (Date.now() - S.t) / 1000); if (away > 60 && totalIncome() > 0) { const g = totalIncome() * away * .5; addCash(g, true); setTimeout(() => toast('Welcome back! Your empire earned ' + fmt(g) + ' while away', 'good'), 1500); } }
@@ -1816,6 +2111,11 @@ function startGame(isNew) {
 }
 function quitToMenu() { G.inGame = false; G.paused = true; document.exitPointerLock && document.exitPointerLock(); $('hud').classList.add('hidden'); $('touch').classList.add('hidden'); $('menu').classList.remove('hidden'); refreshMenu(); document.body.classList.remove('veh', 'air'); setPrompt(null); if (G.player) G.player.veh = null; }
 function spawnOwned(k, silent) {
+  if (VEH[k].kind === 'boat') { // boats are launched at the river bank nearest to Sheru
+    const p = G.player, x = clamp(p.x, RIVER.x0 + 30, RIVER.x1 - 30); if (Math.abs(p.z - riverZ(x)) > 300 || Math.abs(x - p.x) > 200) { if (!silent) toast('Go to the river first (Locations → River Dock)', 'bad'); return; }
+    for (let i = VEHS.length - 1; i >= 0; i--) if (VEHS[i].ownedKey === k) { if (VEHS[i].driver) return; VEHS.splice(i, 1); }
+    const side = (p.z - riverZ(x)) >= 0 ? 1 : -1, bx = Math.abs(x) < 30 ? x + 40 : x, v = mkVeh(k, bx, riverZ(bx) + side * (RIVER.w / 2 - 3.4), PI / 2); v.owned = true; v.ownedKey = k; if (!silent) toast(VEH[k].name + ' launched', 'good'); return;
+  }
   const p = G.player, d = VEH[k]; for (let i = VEHS.length - 1; i >= 0; i--) if (VEHS[i].ownedKey === k) { if (VEHS[i].driver) { if (!silent) toast('You are driving it already', 'bad'); return; } VEHS.splice(i, 1); }
   const base = p.veh ? p.veh : p, fy = p.yaw; let ok = false, x = 0, z = 0;
   for (let t = 0; t < 40 && !ok; t++) { const a = fy + t * .8, r = 9 + (t / 8 | 0) * 4 + d.L * .4; x = base.x + Math.sin(a) * r; z = base.z + Math.cos(a) * r; _e.x = x; _e.z = z; const rad = vehRadius({ def: d }) + (d.kind === 'heli' ? 3 : d.kind === 'jet' ? 6 : .8); ok = collide(_e, rad, 0) === 0 && Math.abs(x) < 640 && Math.abs(z) < 800 && !(Math.abs(x % 120) < 12 && false); }
@@ -1826,10 +2126,12 @@ function fastTravel(id) {
 }
 /* ---------- interaction ---------- */
 const MARKS = [{ x: 180, z: 118, r: 9, t: 'E — Skyline Arena: start next level', a: () => arenaStart() }, { x: 60, z: -28, r: 7, t: 'E — Sheru Motors Showroom', a: () => hubOpen('garage') }, { x: 420, z: 378, r: 8, t: 'E — Royal Mansion (buy / view)', a: () => { UI.emp = 'prop'; hubOpen('empire'); } }, { x: 60, z: 30, r: 9, t: 'E — Sheru Tower: Empire office', a: () => { UI.emp = 'dash'; hubOpen('empire'); } }];
+metroMarks(MARKS);   // metro station spots (05-world3.js)
 const SMALLTALK = { raja: [['Raja', 'Stay sharp, sir. Gangs are watching the Tower.']], aarav: [['King Aarav', 'A king is measured not by wealth, but by what he builds.']], kapoor: [['Mr. Kapoor', 'Diversify. Gold for safety, KingCoin for adrenaline.']], veer: [['Captain Veer', 'The Skylion is fuelled and waiting at the helipad, boss.']] };
 let NEAR = null;
 function findNear() {
   const p = G.player; NEAR = null; if (UI.dlg || UI.hubOpen) return;
+  if (G.ride) { NEAR = metroPrompt(); return; }   // riding the metro
   if (p.veh) { NEAR = { t: 'F — Exit vehicle', a: tryExit }; return; }
   let bd = 5.5, bv = null; for (const v of VEHS) { if (v.driver || (v.ai && !v.ai.traffic && !v.loaner)) continue; const d = dist(v.x, v.z, p.x, p.z) - (v.def.kind === 'jet' ? 4 : v.def.kind === 'heli' ? 2 : 0); if (d < bd && v.y < 3) { bd = d; bv = v; } }
   if (bv) NEAR = { t: 'F — Drive ' + bv.def.name, a: () => tryEnter(bv), veh: 1 };
@@ -1846,6 +2148,10 @@ function tryEnter(v) {
 function tryExit() {
   const p = G.player, v = p.veh; if (!v) return; const air = v.def.kind === 'heli' || v.def.kind === 'jet';
   if (air && (v.y > 2.5 || (v.def.kind === 'jet' && v.speed > 12))) { toast(v.y > 2.5 ? 'Land first!' : 'Slow down first', 'bad'); return; } if (Math.abs(v.speed) > 14) { toast('Slow down first', 'bad'); return; }
+  if (v.def.kind === 'boat') { // step off onto the river bank
+    const dz = v.z - riverZ(v.x), edge = RIVER.w / 2 - Math.abs(dz); if (v.x > RIVER.x1 || edge > 9) { toast('Drive close to the river bank to get off', 'bad'); return; }
+    p.x = v.x; p.z = riverZ(v.x) + Math.sign(dz || 1) * (RIVER.w / 2 + 2.4); p.y = 0; p.vx = p.vz = 0; p.yaw = v.yaw; v.driver = null; p.veh = null; v.speed = 0; v.vx = v.vz = 0; playSfx('door'); document.body.classList.remove('veh', 'air'); return;
+  }
   const side = v.def.W / 2 + 1.2, a = v.yaw + PI / 2; p.x = v.x + Math.sin(a) * side; p.z = v.z + Math.cos(a) * side; p.y = 0; collide(p, .5, 0); p.vx = p.vz = 0; p.yaw = v.yaw; v.driver = null; p.veh = null; playSfx('door'); document.body.classList.remove('veh', 'air');
 }
 /* ---------- combat ---------- */
@@ -1874,7 +2180,8 @@ function updateAttack(dt) {
 function updatePlayer(dt) {
   const p = G.player, [ax, ay] = axis(); const jump = held('Space') || IN.touchHold.jump, sprint = held('ShiftLeft') || held('ShiftRight') || IN.touchHold.sprint || IN.sprintJoy || IN.sprintT; if (IN.sprintT && !ax && !ay) { IN.sprintT = false; document.querySelectorAll('.tb[data-k=sprint]').forEach(x => x.classList.remove('on')); }
   p.iframes = Math.max(0, p.iframes - dt); p.hurt = Math.max(0, p.hurt - dt);
-  if (p.dead) { p.dead += dt; if (p.dead > 3) respawnPlayer(); return; }
+  if (p.dead) { G.ride = null; p.dead += dt; if (p.dead > 3) respawnPlayer(); return; }
+  if (G.ride) { for (const k of ['punch', 'kick', 'dodge', 'jump', 'horn', 'fire', 'gun']) take(k); if (take('veh')) metroGetOff(); return; }   // on the metro: only F works
   if (p.veh) { driveVehicle(dt, ax, ay, jump, sprint); take('punch'); take('kick'); take('dodge'); take('jump'); if (take('veh')) tryExit(); if (take('horn')) playSfx('horn'); return; }
   take('horn'); const fx = Math.sin(CAM.yaw), fz = Math.cos(CAM.yaw), rx = -Math.cos(CAM.yaw), rz = Math.sin(CAM.yaw);
   let dx = fx * ay + rx * ax, dz = fz * ay + rz * ax; const mag = Math.hypot(dx, dz); const moving = mag > .1;
@@ -1930,25 +2237,43 @@ function computeEnv() {
   return { zen, hor, sunDir, lightDir, lightCol: lc, skySun: sc3(mix3([1, .95, .8], [1.4, .7, .35], twi), dayF * (1 - wc * .8)), cloudCol: sc3(mix3([.2, .2, .28], [1, 1, 1], dayF), 1 - wc * .3), ambSky, ambGnd, fog, night, wet: clamp(w.rain, 0, 1), flash: w.flash * .5, cloud: .38 + wc * .45, time: G.time, sa, shadowA: .36 * sstep(.04, .3, sa) * (1 - wc * .65) + .12 * (1 - sstep(-.1, .05, sa)) * night * 0 };
 }
 /* ---------- camera ---------- */
+/* CAMERA MODES (press V or the CAM button): dm = distance multiplier, h = extra height, p = pitch (look-down angle), f = extra field of view */
+const CAMS = [{ n: 'Normal', dm: 1, h: 0, p: .5, f: 0 }, { n: 'Close', dm: .6, h: -.15, p: .32, f: -.05 }, { n: 'Wide', dm: 1.7, h: .6, p: .62, f: .05 }, { n: 'Cinematic (low)', dm: 1.1, h: -.5, p: .08, f: .1 }, { n: 'Top view', dm: 2.2, h: 1, p: 1.2, f: 0 }];
+function camCycle() { G.camMode = ((G.camMode || 0) + 1) % CAMS.length; CAM.goal = CAMS[G.camMode].p; toast('📷 Camera: ' + CAMS[G.camMode].n, 'good'); playSfx('click'); }
 function updateCamera(dt) {
   const p = G.player, v = p.veh, base = v || p; let dist0 = 6.2, h = 1.55, tgt = [base.x, (v ? v.y : p.y) + h, base.z];
-  if (v) { const k = v.def.kind; dist0 = k === 'heli' ? 17 : k === 'jet' ? 30 : k === 'bike' ? 7 : v.def.L * 1.35 + 3.2; h = k === 'heli' ? 2.5 : k === 'jet' ? 3 : 1.4; tgt[1] = v.y + h; }
+  if (v) { const k = v.def.kind; dist0 = k === 'heli' ? 17 : k === 'jet' ? 30 : k === 'bike' ? 7 : v.def.L * 1.35 + 3.2; h = k === 'heli' ? 2.5 : k === 'jet' ? 3 : k === 'boat' ? 1.9 : 1.4; tgt[1] = v.y + h; }
+  if (G.ride) { dist0 = 11; h = 2.4; tgt[1] = base.y + h; }   // metro ride: wider view
+  const cm = CAMS[G.camMode || 0]; dist0 *= cm.dm; h += cm.h; tgt[1] += cm.h;                  // chosen camera mode
+  if (v) dist0 += clamp(Math.abs(v.speed) / v.def.max, 0, 1) * 2.5;                             // fast vehicle: camera pulls back a little (speed feeling)
   dist0 *= (G.camZoom || 1);
-  CAM.hold += dt; IN.lookT += dt; CAM.yaw -= IN.dx * .0026 * SET.sens; CAM.pitch += IN.dy * .0026 * SET.sens * (SET.invert ? -1 : 1); IN.dx = IN.dy = 0; CAM.pitch = clamp(CAM.pitch, -.12, 1.3);
+  // SMOOTH FOLLOW: SM = smoothed target. It chases the real target a bit late, so shaky movement looks calm.
+  if (!CAM.sm || Math.hypot(CAM.sm[0] - tgt[0], CAM.sm[2] - tgt[2]) > 40) CAM.sm = tgt.slice();   // first frame or teleport: snap
+  const k = 1 - Math.exp(-dt * (v ? 26 : 18)); for (let i = 0; i < 3; i++) CAM.sm[i] += (tgt[i] - CAM.sm[i]) * k; tgt = CAM.sm.slice();
+  CAM.hold += dt; IN.lookT += dt; CAM.px = (CAM.px || 0) + IN.dx; CAM.py = (CAM.py || 0) + IN.dy; IN.dx = IN.dy = 0;   // collect the drag, then spend it smoothly
+  { const a = Math.min(1, dt * 28), mx = CAM.px * a, my = CAM.py * a; CAM.px -= mx; CAM.py -= my; CAM.yaw -= mx * .0026 * SET.sens; CAM.pitch += my * .0026 * SET.sens * (SET.invert ? -1 : 1); if (Math.abs(my) > .5) CAM.goal = null; } /* a drag by the player = he controls the angle */ if (CAM.goal != null) { CAM.pitch += (CAM.goal - CAM.pitch) * Math.min(1, dt * 5); if (Math.abs(CAM.goal - CAM.pitch) < .02) CAM.goal = null; } CAM.pitch = clamp(CAM.pitch, -.12, 1.3);
   if (v && IN.lookT > 1.3 && Math.abs(v.speed) > 2) { CAM.yaw = lerpAng(CAM.yaw, v.yaw, Math.min(1, dt * (v.def.kind === 'heli' || v.def.kind === 'jet' ? 1.2 : 2.2))); CAM.pitch += ((v.def.kind === 'jet' ? .22 : .3) - CAM.pitch) * dt * 1.2; }
   CAM.dist += (dist0 - CAM.dist) * Math.min(1, dt * 2.5);
   const cp = Math.cos(CAM.pitch), sp = Math.sin(CAM.pitch); let t = 1; const sx = -Math.sin(CAM.yaw) * cp, sy = sp, sz = -Math.cos(CAM.yaw) * cp;
-  if (!(v && (v.def.kind === 'heli' || v.def.kind === 'jet') && v.y > 20)) for (let i = 1; i <= 10; i++) { const f = i / 10, x = tgt[0] + sx * CAM.dist * f, y = tgt[1] + sy * CAM.dist * f, z = tgt[2] + sz * CAM.dist * f; let hit = y < .35; if (!hit) for (const c of colsNear(x, z)) if (y < c.h && x > c.x0 - .4 && x < c.x1 + .4 && z > c.z0 - .4 && z < c.z1 + .4) { hit = true; break; } if (hit) { t = Math.max(.12, (i - 1.5) / 10); break; } }
+  if (!(v && (v.def.kind === 'heli' || v.def.kind === 'jet') && v.y > 20) && !(v && v.def.kind === 'boat')) for (let i = 1; i <= 10; i++) { const f = i / 10, x = tgt[0] + sx * CAM.dist * f, y = tgt[1] + sy * CAM.dist * f, z = tgt[2] + sz * CAM.dist * f; let hit = y < .35; if (!hit) for (const c of colsNear(x, z)) if (y < c.h && x > c.x0 - .4 && x < c.x1 + .4 && z > c.z0 - .4 && z < c.z1 + .4) { hit = true; break; } if (hit) { t = Math.max(.12, (i - 1.5) / 10); break; } }
+  CAM.tk = CAM.tk === undefined || t < CAM.tk ? t : CAM.tk + (t - CAM.tk) * Math.min(1, dt * 3); t = CAM.tk;   // smooth in/out
   CAM.x = tgt[0] + sx * CAM.dist * t; CAM.y = Math.max(.5, tgt[1] + sy * CAM.dist * t); CAM.z = tgt[2] + sz * CAM.dist * t; CAM.tx = tgt[0]; CAM.ty = tgt[1] + .2; CAM.tz = tgt[2];
   if (G.shake > 0) { const s = G.shake * .35; CAM.x += rr(-s, s); CAM.y += rr(-s, s) * .6; CAM.z += rr(-s, s); G.shake = Math.max(0, G.shake - dt * 2); }
-  const tf = v ? 1.05 + clamp(Math.abs(v.speed) / v.def.max, 0, 1) * .22 : 1.05; R.fov += (tf - R.fov) * Math.min(1, dt * 3);
+  const tf = (v ? 1.05 + clamp(Math.abs(v.speed) / v.def.max, 0, 1) * .22 : 1.05) + cm.f; R.fov += (tf - R.fov) * Math.min(1, dt * 3);
 }
 function menuCamera(dt) { MENU_T += dt; const a = MENU_T * .12; CAM.x = -60 + Math.sin(a) * 26; CAM.z = -34 + Math.cos(a) * 26; CAM.y = 5 + Math.sin(MENU_T * .2) * 1.5; CAM.tx = -60; CAM.ty = 2.2; CAM.tz = -52; G.tod = (G.tod || 9) + dt * .05; if (G.tod > 24) G.tod -= 24; }
 /* ---------- update ---------- */
+/* AUTO QUALITY: slow phone? lower the graphics one step by itself so the game stays smooth */
+let slowT = 0;
+function autoQuality(dt) {
+  slowT = fpsS < 24 ? slowT + dt : 0;                      // count seconds with low FPS
+  if (slowT > 4 && SET.q > 0) { SET.q--; applyQuality(SET.q); slowT = 0; fpsS = 60; toast('Auto-smooth: graphics set to ' + Q_PRESET[SET.q].name, 'good'); }
+}
 function update(dt) {
+  autoQuality(dt);
   if (G.hitstop > 0) { G.hitstop -= dt; dt *= .15; }
   G.time += dt; G.tod = (G.tod + dt * 24 / 720) % 24; updateWeather(dt); const p = G.player;
-  updatePlayer(dt); updateWorldVehicles(dt); driveAIVehicles(dt); updateCrowd(dt, p); updateEnemies(dt, p); updateBullets(dt, p); updateArena(dt, p); updateAmbush(dt, p); updateZombies(dt, p); updateBags(dt, p, G.time); updateParts(dt); updateMissions(dt);
+  if (take('cam')) camCycle(); updateMetro(dt); updatePlayer(dt); updateWorldVehicles(dt); driveAIVehicles(dt); updateCrowd(dt, p); updateEnemies(dt, p); updateBullets(dt, p); updateArena(dt, p); updateAmbush(dt, p); updateZombies(dt, p); updateBags(dt, p, G.time); updateParts(dt); updateMissions(dt);
   economyTick(dt); achTick(dt); updateCamera(dt); findNear(); setPrompt(NEAR ? NEAR.t : null);
   saveT += dt; if (saveT > 30) { saveT = 0; saveGame(); }
   const v = p.veh; auUpdate(dt, { veh: v ? { kind: v.def.kind === 'heli' ? 'heli' : v.def.kind === 'jet' ? 'jet' : 'car', speedN: Math.abs(v.speed) / v.def.max, thr: v.thr || 0 } : null, rain: G.weather.rain, night: ENV ? ENV.night : 0 });
@@ -1966,7 +2291,7 @@ function drawEntities(px, pz, t) {
   ms.reset().T(WORLD.seaX + 900, -.45, 0).S(1800, .2, 3200); prim('cube', ms, [.03 + .01 * Math.sin(t), .26, .4], .9, 1.3, 0); ms.reset().T(WORLD.seaX + 8, -.3, 0).S(16, .1, 3200); prim('cube', ms, [.5, .75, .85], .6, 1, .1, .55);
   for (const d of DECOR) { if (dist(d.x, d.z, px, pz) > 200) continue; const v = { def: VEH[d.k], x: d.x, y: d.y || 0, z: d.z, yaw: d.yaw, pitch: 0, roll: 0, steer: 0, spin: 0, col: VEH[d.k].col }; ms.reset(); drawVeh(ms, v, ENV.night); }
   for (const v of VEHS) { if (dist(v.x, v.z, px, pz) > (v.def.kind === 'jet' ? 500 : 260)) continue; ms.reset(); drawVeh(ms, v, ENV.night); }
-  drawPeds(ms, px, pz); drawNpcs(ms, px, pz, t); drawEnemies(ms, G.player, px, pz); drawBullets(ms); drawEnemyBars(ms); drawBags(ms, px, pz, t);
+  drawPeds(ms, px, pz); drawNpcs(ms, px, pz, t); drawEnemies(ms, G.player, px, pz); drawBullets(ms); drawEnemyBars(ms); drawRiverRipples(ms); drawMetro(ms, px, pz, ENV.night); drawBags(ms, px, pz, t);
   const p = G.player; if (!p.veh) { const a = { ph: p.ph, spd: p.spd, air: !p.onGround, block: p.block, hurt: p.hurt > 0 ? p.hurt / .35 : 0, dead: p.dead ? Math.min(1, p.dead * 2.5) : 0 };
     if (p.atk) { const f = p.atk.t / p.atk.K.dur; a[p.atk.kind] = f; } if (p.roll) a.roll = p.roll.t / .45; ms.reset().T(p.x, p.y, p.z).RY(p.yaw); drawLion(ms, PAL.sheru, a, 0); if (p.gun) drawPlayerGun(ms, p); } // gun in hand (main pass)
   drawParts(ms);
@@ -2018,4 +2343,4 @@ function boot() {
 }
 window.addEventListener('load', boot);
 window.addEventListener('error', e => { if ($('err')) showErr((e.error && e.error.stack) || e.message); });
-</script><script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});</script></body></html>
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>

@@ -24,7 +24,7 @@ function rMissions() {
 }
 function rProfile() {
   const need = xpNeed(S.lvl), t = Math.floor(S.stats.play / 60);
-  return '<div class="grid"><div class="card"><h4 class="gt" style="font-size:22px">🦁 SHERU</h4><div class="d">Anthropomorphic lion · Billionaire in the making</div><div>Level <b class="big">' + S.lvl + '</b></div>' + bar(S.xp / need) + '<div class="sm">' + S.xp + ' / ' + need + ' XP</div>' +
+  return '<div class="grid"><div class="card"><h4 class="gt" style="font-size:22px">🦁 ' + (S.name || 'SHERU').toUpperCase() + '</h4><div class="d">Anthropomorphic lion · Billionaire in the making</div><div>Level <b class="big">' + S.lvl + '</b></div>' + bar(S.xp / need) + '<div class="sm">' + S.xp + ' / ' + need + ' XP</div>' +
     '<div class="row"><span>Skill points</span><b style="color:#ffe08a">' + S.sp + '</b></div><div class="row"><span>Missions</span><span>' + Math.min(S.mission.i, 15) + ' / 15</span></div><div class="row"><span>Enemies defeated</span><span>' + S.stats.kills + '</span></div>' +
     '<div class="row"><span>Distance driven</span><span>' + (S.stats.dist / 1000).toFixed(1) + ' km</span></div><div class="row"><span>Cash bags</span><span>' + S.stats.bags + '</span></div><div class="row"><span>Play time</span><span>' + t + ' min</span></div><div class="row"><span>Total earned</span><span>' + fmt(S.stats.earned) + '</span></div></div>' +
     '<div class="card"><h4>Character Upgrades</h4>' + UPS.map(u => '<div class="row"><span>' + u.ic + ' <b>' + u.name + '</b> <span class="sm">' + u.d + '</span></span><span>' + S.up[u.id] + '/' + u.max + ' <span class="btn ' + (S.sp > 0 && S.up[u.id] < u.max ? '' : 'off') + '" data-a="up:' + u.id + '">+</span></span></div>').join('') + '<div class="sm" style="margin-top:8px">Earn a skill point at every level-up.</div></div>' +
@@ -70,10 +70,19 @@ function rSettings() {
     '<div class="card"><h4>Save</h4><div class="d">Autosaves every 30s and on every purchase/mission.</div><span class="btn ' + (G.inGame ? '' : 'off') + '" data-a="save">💾 Save now</span>' + (G.inGame ? '<span class="btn alt" data-a="quit">⏏ Quit to menu</span>' : '') + '<span class="btn alt" data-a="reset">🗑 Delete save</span></div></div>';
 }
 /* ---------- actions (event delegation) ---------- */
+/* ---- ask the player's name, then start a new game with it ---- */
+/* Continue: if this save never got a name, ask once and keep the progress */
+function continueGame() { const s = loadGame(); if (s && !s.named) askName(true); else startGame(false); }
+let NAME_KEEP = false;   // true = only add a name to an old save (do not reset progress)
+function askName(keep) { NAME_KEEP = !!keep;  $('nameBox').classList.remove('hidden'); const i = $('nameIn'); i.value = ''; setTimeout(() => i.focus(), 50); i.onkeydown = e => { if (e.key === 'Enter') nameGo(); }; }
+function nameGo() {
+  const n = $('nameIn').value.replace(/[<>&"']/g, '').trim().slice(0, 14) || 'SHERU';   // clean the text (no html), default SHERU
+  $('nameBox').classList.add('hidden'); startGame(!NAME_KEEP); S.name = n; S.named = true; $('pname').textContent = n.toUpperCase(); saveGame();
+}
 function onAction(a) {
   const [k, x, y] = a.split(':'); playSfx('click');
   switch (k) {
-    case 'play': hasSave() ? startGame(false) : startGame(true); break; case 'continue': startGame(false); break; case 'new': if (!hasSave() || confirm('Start a new game? Your old save will be replaced.')) startGame(true); break;
+    case 'play': hasSave() ? continueGame() : askName(); break; case 'continue': continueGame(); break; case 'new': if (!hasSave() || confirm('Start a new game? Your old save will be replaced.')) askName(); break; case 'namego': nameGo(); break; case 'nameno': $('nameBox').classList.add('hidden'); break;
     case 'hub': if (!S) S = hasSave() ? loadGame() : newState(); calcNet(); hubOpen(x); break; case 'close': hubClose(); break; case 'tab': UI.tab = x; renderHub(); break; case 'emp': UI.emp = x; renderHub(); break;
     case 'up': upgradeSkill(x); renderHub(); break; case 'bbuy': buyBiz(x); calcNet(); renderHub(); break; case 'bup': upBiz(x); calcNet(); renderHub(); break; case 'bhire': hireBiz(x); calcNet(); renderHub(); break;
     case 'pbuy': buyProp(x); calcNet(); renderHub(); break; case 'tbuy': trade(x, +y, true); calcNet(); renderHub(); break; case 'tsell': { const v = (S.stocks[x] || 0) * S.prices[x] * (+y); trade(x, v, false); calcNet(); renderHub(); break; }

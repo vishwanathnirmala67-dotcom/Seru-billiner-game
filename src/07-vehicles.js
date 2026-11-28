@@ -50,7 +50,7 @@ const VEH = {
   skylion: { name: 'Skylion X', cls: 'Helicopter', price: 60e6, lvl: 6, kind: 'heli', max: 45, acc: 0, L: 5, W: 2.2, col: [.96, .96, .98], parts: mkHeli(), wheels: [], desc: 'Executive helicopter' },
   jet: { name: 'Sheru Jet One', cls: 'Private Jet', price: 900e6, lvl: 9, kind: 'jet', max: 110, acc: 0, L: 9, W: 9, col: [.97, .97, .98], parts: mkJet(), wheels: [], desc: 'Long-range private jet' }
 };
-const TRAFFIC_KEYS = ['cruiser', 'titan', 'crimson', 'phantom', 'aurum'];
+const TRAFFIC_KEYS = ['cruiser', 'titan', 'crimson', 'phantom', 'pickup', 'rick', 'cargo', 'bus', 'rick', 'pickup']; // cars on the roads (variety!)
 const TRAFFIC_COLS = [[.9, .9, .92], [.05, .05, .07], [.5, .5, .55], [.7, .1, .1], [.1, .2, .5], [.85, .75, .5], [.15, .35, .2]];
 const VEHS = []; // world vehicles
 function mkVeh(key, x, z, yaw, col, driver) {
@@ -113,7 +113,7 @@ function updateJet(v, dt, inp) {
   const imp = vehCollideWorld(v, dt); if (imp > 6) { v.speed *= .3; v.thr = 0; } v.air = v.y > 1.2;
   v.pitch = lerp(v.pitch, air ? -clamp(v.vy * .02, -.35, .35) : 0, dt * 3); v.roll = lerp(v.roll, inp.fx * .45 * (air ? 1 : 0), dt * 3); v.spin += sp * dt / .4; return imp;
 }
-function updateVehPhysics(v, dt, inp) { switch (v.def.kind) { case 'heli': return updateHeli(v, dt, inp); case 'jet': return updateJet(v, dt, inp); default: return updateCar(v, dt, inp); } }
+function updateVehPhysics(v, dt, inp) { switch (v.def.kind) { case 'heli': return updateHeli(v, dt, inp); case 'jet': return updateJet(v, dt, inp); case 'boat': return updateBoat(v, dt, inp); default: return updateCar(v, dt, inp); } }
 const NOINP = { fx: 0, fy: 0, hand: 0, up: 0, down: 0 };
 /* arcade AI steering toward a point → input */
 function aiInput(v, tx, tz, maxFrac, dt) {
@@ -130,6 +130,10 @@ function drawVeh(ms, v, night) {
   for (const p of d.parts) { ms.push().T(p[1], p[2], p[3]); if (p[7]) ms.RX(p[7]); if (p[8]) ms.RY(p[8]); if (p[9]) ms.RZ(p[9]); ms.S(p[4], p[5], p[6]); prim(p[0], ms, p[10] === 'b' ? v.col : p[10], p[11], p[12], p[13]); ms.pop(); }
   for (const w of d.wheels) { ms.push().T(w[0], w[1], w[2]); if (w[3]) ms.RY(-v.steer); ms.RX(v.spin).RZ(PI / 2).S(d.wr * 2, d.ww, d.wr * 2); prim('cyl', ms, _wc, .2, 0, 0); ms.pop();
     const sx = w[0] > 0 ? 1 : -1; ms.push().T(w[0] + (d.kind === 'bike' ? 0 : sx * d.ww * .5), w[1], w[2]); if (w[3]) ms.RY(-v.steer); ms.RX(v.spin).RZ(PI / 2).S(d.wr * 1.2, .03, d.wr * 1.2); prim('cyl', ms, _rim, .9, 1, .1); ms.pop(); }
+  if (d.kind === 'boat' && v.driver) { ms.push().T(-.55, .85, -.2); drawLion(ms, PAL.sheru, { ph: 0, spd: 0, sit: 1 }, 0); ms.pop(); }   // Sheru sits at the wheel (visible!)
+  if (d.kind === 'boat' && Math.abs(v.speed) > 3) { const f = Math.min(1, Math.abs(v.speed) / 25), tt = performance.now() / 120;   // bow spray: small white blobs flying up & out
+    for (let i = 0; i < 6; i++) { const u = ((tt + i * 1.7) % 6) / 6, sd = i % 2 ? 1 : -1; ms.push().T(sd * (1.3 + u * 1.2 * f), .35 + Math.sin(u * 3.1) * .6 * f, 3.6 - u * 2.4).S(.3 * (1 - u), .3 * (1 - u), .3 * (1 - u)); prim('sphere', ms, [1, 1, 1], .9, 0, .6, .7 * (1 - u)); ms.pop(); } }
+  if (d.kind === 'boat' && Math.abs(v.speed) > 1.5) { const f = Math.min(1, Math.abs(v.speed) / 20); ms.push().T(0, .06, -d.L / 2 - 1.2 - f * 2).S(d.W * (.8 + f), .01, 2.5 + f * 5); prim('cube', ms, [.95, 1, 1], .9, 0, .5, .45); ms.pop(); }   // white wake behind the boat
   if (d.kind === 'heli') {
     ms.push().T(0, 2.6, 0).RY(v.rotor); part(ms, 'cube', 0, 0, 0, 8, .05, .32, BLK, .3, 0, 0); part(ms, 'cube', 0, 0, 0, .32, .05, 8, BLK, .3, 0, 0); ms.pop();
     ms.push().T(.2, 2.0, -5.7).RX(v.rotor * 1.4); part(ms, 'cube', 0, 0, 0, .05, 1.7, .18, BLK, .3, 0, 0); ms.pop();

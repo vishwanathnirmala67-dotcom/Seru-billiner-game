@@ -106,7 +106,7 @@ function genWorld() {
   // --- blocks
   for (let i = -4; i < 4; i++) for (let j = -4; j < 4; j++) genBlock(i * 120 + 60, j * 120 + 60);
   genOutskirts();
-  genNature();      // river, bridge, jungle, highway, pools, helipads, crosswalks (05-world2.js)
+  genNature(); genMetro();      // river, bridge, jungle, highway, pools, helipads, crosswalks (05-world2.js)
   // mountains (always visible silhouette)
   { const mb = new MB(), r = mulberry(9); for (let i = 0; i < 26; i++) { const a = i / 26 * TAU, R2 = 1350 + r() * 200, hgt = 140 + r() * 260, rad = 220 + r() * 160, s = .6 + r() * .25;
     mb.cone(Math.cos(a) * R2, hgt / 2 - 10, Math.sin(a) * R2, rad, hgt, .55 * s, .42 * s, .35 * s, 0, 7); } MOUNT.push(mb.finish()); }
