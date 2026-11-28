@@ -1,0 +1,55 @@
+<div id="app">
+<canvas id="gl"></canvas>
+<div id="menu" class="screen hidden"><div class="wrap">
+  <h1 class="gt">SHERU</h1><h2 class="gt" style="margin:0;font-size:min(5.4vw,28px);letter-spacing:.3em">THE BILLIONAIRE KING</h2>
+  <p class="tag">FROM ZERO TO THE KING OF TRILLIONS</p>
+  <div class="mb main" data-a="play">▶ Play Game</div>
+  <div class="mb" id="mcont" data-a="continue">Continue</div>
+  <div class="mb" data-a="new">New Game</div>
+  <div class="mb" data-a="hub:profile">Character Profile</div>
+  <div class="mb" data-a="hub:garage">Garage</div>
+  <div class="mb" data-a="hub:empire">Business Empire</div>
+  <div class="mb" data-a="hub:settings">Settings</div>
+  <div style="font-size:11px;opacity:.55;margin-top:6px">Works 100% offline · WASD + Mouse · Touch controls on Android</div>
+</div></div>
+<div id="hud" class="hidden">
+  <div id="stats" class="gl"><div><b id="pname" class="gt" style="font-size:14px">SHERU</b> <span id="plvl" style="float:right;color:#ffe08a">LV 1</span></div>
+    <div class="bw"><i id="hpb"></i></div><div class="bw"><i id="stb"></i></div><div class="bw" style="height:5px"><i id="xpb"></i></div></div>
+  <div id="obj" class="gl"><b id="otitle"></b><div id="otext"></div></div>
+  <div id="boss" class="hidden"><div id="bname"></div><div class="bw" style="height:11px"><i id="bhp"></i></div></div>
+  <div id="wealth" class="gl"><div id="cash"></div><div id="net"></div><div id="inc"></div><div id="clock"></div><div id="fps" class="sm"></div></div>
+  <div id="qb"><div class="gl qb" data-a="hub:missions">📋</div><div class="gl qb" data-a="hub:empire">💼</div><div class="gl qb" data-a="hub:garage">🚗</div><div class="gl qb" data-a="hub:profile">☰</div></div>
+  <div id="mmw"><canvas id="mm" width="300" height="300"></canvas></div>
+  <div id="speed" class="hidden"><span id="spv">0</span> <small>km/h</small><div id="alt" class="sm"></div></div>
+  <div id="prompt" class="gl hidden" data-a="interact"></div>
+</div>
+<div id="rot"><div>📱↻<br>Please rotate your phone<br>to LANDSCAPE<br><button onclick="document.getElementById('rot').style.display='none'" style="margin-top:18px;padding:10px 22px;font-size:16px;font-weight:800;border-radius:24px;border:2px solid #f5c542;background:#111;color:#f5c542">Play anyway</button></div></div>
+<div id="touch" class="hidden">
+  <div id="joy"><div id="jb"><div id="jk"></div></div></div><div id="look"></div>
+  <div class="tb f" data-k="jump" style="right:16px;bottom:26px;width:68px;height:68px"><span>⤒</span>JUMP</div>
+  <div class="tb f" data-k="punch" style="right:96px;bottom:26px"><span>👊</span>PUNCH</div>
+  <div class="tb f" data-k="kick" style="right:58px;bottom:96px"><span>🦵</span>KICK</div>
+  <div class="tb f" data-k="block" style="right:134px;bottom:96px"><span>🛡</span>BLOCK</div>
+  <div class="tb f" data-k="gun" style="right:210px;bottom:96px"><span>🔫</span>GUN</div>
+  <div class="tb f" data-k="fire" style="right:250px;bottom:20px;width:76px;height:76px;border-color:#ff5a3a"><span>🔫</span>FIRE</div>
+  <div class="tb f" data-k="dodge" style="right:172px;bottom:26px"><span>💨</span>DODGE</div>
+  <div class="tb f" data-k="sprint" style="right:16px;bottom:112px"><span>⚡</span>RUN</div>
+  <div class="tb a" data-k="act" style="right:16px;bottom:186px"><span>✋</span>E</div>
+  <div class="tb a" data-k="veh" style="right:96px;bottom:170px"><span>🚪</span>F</div>
+  <div class="tb v" data-k="hand" style="right:16px;bottom:26px;width:68px;height:68px"><span>🅿</span>BRAKE</div>
+  <div class="tb v gnd" data-k="go" style="right:16px;bottom:112px;width:76px;height:76px;border-color:#5f5"><span>▲</span>GO</div>
+  <div class="tb v gnd" data-k="rev" style="right:104px;bottom:108px"><span>▼</span>BACK</div>
+  <div class="tb v gnd" data-k="nitro" style="right:176px;bottom:26px;border-color:#fa3"><span>⚡</span>RUN</div>
+  <div class="tb v" data-k="horn" style="right:96px;bottom:26px"><span>📯</span>HORN</div>
+  <div class="tb v air" data-k="up" style="right:16px;bottom:112px"><span>▲</span>UP</div>
+  <div class="tb v air" data-k="down" style="right:96px;bottom:100px"><span>▼</span>DOWN</div>
+</div>
+<div id="toasts"></div>
+<div id="dialog" class="gl hidden"></div>
+<div id="card" class="hidden"></div>
+<div id="hub" class="hidden"><div class="panel"><div id="tabs"></div><div id="hc"></div></div></div>
+<div id="fade"></div>
+<div id="loading"><div class="logo gt">SHERU</div><div class="sub">THE BILLIONAIRE KING</div><div class="bar"><i id="lbar"></i></div><div id="ltxt">Building the city…</div></div>
+<div id="err" class="hidden"></div>
+</div>
+<style>.tb.v,.tb.air{display:none}body.veh .tb.v{display:flex}body.veh .tb.f{display:none}body.veh .tb.air{display:none}body.air .tb.air{display:flex}body.air .tb.gnd{display:none!important}body.nojoy #touch{display:none!important}</style>

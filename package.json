@@ -1,0 +1,2 @@
+{"name":"sheru-billionaire-king","version":"1.0.0","private":true,"scripts":{"build":"python3 build.py && cp dist/sheru.html www/index.html"},
+"dependencies":{"@capacitor/android":"^6.0.0","@capacitor/cli":"^6.0.0","@capacitor/core":"^6.0.0"}}
